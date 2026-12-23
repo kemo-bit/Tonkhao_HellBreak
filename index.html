@@ -1,0 +1,2751 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>ต้นข้าวหลงยมโลก — 3 ด่านเต็ม! (ด่าน 1–3)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Prompt:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --hell-red: #d9231b;
+      --hell-orange: #ff6a00;
+      --hell-yellow: #ffd000;
+      --hell-gold: #ffe97d;
+      --hell-cream: #fff3d1;
+      --cyber-cyan: #59f3ff;
+      --temple-green: #1e8a4c;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 15%, #5c1008 0%, #240504 52%, #0d0202 100%);
+      color: var(--hell-cream);
+      font-family: "Prompt", system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 190, 0, 0.025) 0px,
+        rgba(255, 190, 0, 0.025) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+      z-index: 0;
+    }
+
+    .game-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1040px;
+      height: 100%;
+      max-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 10px 10px;
+      gap: 6px;
+    }
+
+    /* Top Arcade Header */
+    .arcade-topbar {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 10px;
+      background: linear-gradient(90deg, rgba(60, 8, 6, 0.92), rgba(108, 22, 6, 0.92), rgba(60, 8, 6, 0.92));
+      border: 2px solid var(--hell-orange);
+      border-radius: 10px;
+      box-shadow: 0 0 18px rgba(255, 90, 0, 0.3), inset 0 1px 0 rgba(255, 220, 120, 0.3);
+      flex-shrink: 0;
+    }
+
+    .title-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .pixel-tag {
+      font-family: "Press Start 2P", monospace;
+      font-size: 9px;
+      padding: 4px 6px;
+      border-radius: 5px;
+      background: var(--hell-yellow);
+      color: #2c0704;
+      flex-shrink: 0;
+      box-shadow: 0 2px 0 #a34b00;
+    }
+
+    .topbar-title {
+      font-size: clamp(12px, 2vw, 15px);
+      font-weight: 800;
+      color: var(--hell-gold);
+      text-shadow: 0 2px 0 #4d0803;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      appearance: none;
+      border: 2px solid var(--hell-yellow);
+      background: linear-gradient(180deg, #5e1108, #330604);
+      color: var(--hell-gold);
+      font-family: "Prompt", sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 2px 0 #230302;
+      transition: transform 0.08s ease, filter 0.12s ease;
+    }
+
+    .icon-btn:hover { filter: brightness(1.15); }
+    .icon-btn:active { transform: translateY(2px); box-shadow: none; }
+    .icon-btn.muted { border-color: #8c6662; color: #cdb6b2; background: #2b1312; }
+
+    /* Main Canvas Stage */
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 960px;
+      aspect-ratio: 16 / 9;
+      max-height: calc(100dvh - 108px);
+      background: #1a0302;
+      border: 3px solid var(--hell-yellow);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow:
+        0 0 0 3px #6b1207,
+        0 10px 36px rgba(0, 0, 0, 0.72),
+        0 0 28px rgba(255, 85, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    canvas#gameCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      touch-action: none;
+    }
+
+    /* Magic Pot floating button inside bottom-right of game stage */
+    .pot-hud-btn {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      z-index: 8;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px 5px 6px;
+      border: 2px solid #ffe047;
+      border-radius: 10px;
+      background: linear-gradient(180deg, rgba(168, 20, 14, 0.92), rgba(74, 8, 8, 0.94));
+      color: #fff3b8;
+      font-family: "Prompt", sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #300302, 0 0 14px rgba(255, 165, 0, 0.45);
+      transition: transform 0.08s ease, filter 0.12s ease;
+    }
+
+    .pot-hud-btn.visible { display: inline-flex; }
+    .pot-hud-btn:hover:not(:disabled) { filter: brightness(1.16); }
+    .pot-hud-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
+    .pot-hud-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      filter: grayscale(0.5);
+    }
+
+    .pot-hud-btn canvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .pot-count-badge {
+      font-family: "Press Start 2P", monospace;
+      font-size: 9px;
+      background: #ffcf24;
+      color: #2c0704;
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+
+    /* Overlay Screens */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 35%, rgba(84, 12, 6, 0.90), rgba(16, 3, 2, 0.95));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      text-align: center;
+      z-index: 15;
+      backdrop-filter: blur(2px);
+      overflow-y: auto;
+    }
+
+    .overlay.ending-theme {
+      background: radial-gradient(circle at 50% 25%, rgba(64, 24, 96, 0.92), rgba(18, 6, 26, 0.96));
+    }
+
+    .overlay.hidden { display: none; }
+
+    .hero-logo {
+      font-size: clamp(26px, 5vw, 46px);
+      font-weight: 800;
+      line-height: 1.05;
+      color: var(--hell-yellow);
+      text-shadow: 0 3px 0 #d93800, 0 6px 0 #5c0800, 0 0 22px rgba(255, 160, 0, 0.75);
+      margin: 0;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(12px, 2.2vw, 17px);
+      font-weight: 700;
+      color: #ffd799;
+      margin: 6px 0 10px;
+      text-shadow: 0 2px 0 #4d0803;
+    }
+
+    .preview-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin: 4px 0 12px;
+      padding: 8px 14px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 2px solid rgba(255, 183, 0, 0.55);
+      border-radius: 12px;
+    }
+
+    .preview-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      color: #ffe3b0;
+    }
+
+    .preview-card canvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      background: rgba(255, 120, 0, 0.12);
+      border-radius: 8px;
+      border: 1px solid rgba(255, 210, 80, 0.3);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .primary-btn {
+      appearance: none;
+      border: 3px solid #fff3a1;
+      background: linear-gradient(180deg, #ff9900 0%, #e02b11 100%);
+      color: #fff;
+      font-family: "Prompt", sans-serif;
+      font-size: clamp(14px, 2.3vw, 18px);
+      font-weight: 800;
+      padding: 9px 22px;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #660802, 0 8px 20px rgba(255, 72, 0, 0.45);
+      text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+      transition: transform 0.08s ease, filter 0.12s ease;
+    }
+
+    .secondary-btn {
+      appearance: none;
+      border: 2px solid #ffd859;
+      background: linear-gradient(180deg, #4b150e, #240705);
+      color: #ffeaa1;
+      font-family: "Prompt", sans-serif;
+      font-size: clamp(13px, 2vw, 16px);
+      font-weight: 700;
+      padding: 9px 18px;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #170302;
+      transition: transform 0.08s ease, filter 0.12s ease;
+    }
+
+    .primary-btn:hover, .secondary-btn:hover { filter: brightness(1.12); }
+    .primary-btn:active, .secondary-btn:active { transform: translateY(3px); box-shadow: none; }
+
+    .controls-hint {
+      margin-top: 10px;
+      font-size: 11px;
+      color: #ffcf96;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px 12px;
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      font-family: "Press Start 2P", monospace;
+      font-size: 8px;
+      background: #2f0b08;
+      border: 1px solid var(--hell-yellow);
+      border-radius: 4px;
+      color: var(--hell-gold);
+      vertical-align: middle;
+    }
+
+    .unlocked-bar {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .unlocked-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      background: rgba(30, 138, 76, 0.35);
+      border: 1px solid #59e394;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #b7ffd3;
+    }
+
+    /* Level Select Grid */
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+      max-width: 640px;
+      margin: 10px 0 14px;
+    }
+
+    .level-card {
+      appearance: none;
+      text-align: left;
+      padding: 10px;
+      border-radius: 12px;
+      border: 2px solid var(--hell-yellow);
+      background: linear-gradient(180deg, rgba(84, 18, 10, 0.95), rgba(36, 7, 5, 0.98));
+      color: #fff3d1;
+      font-family: "Prompt", sans-serif;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: 0 4px 0 #1f0403;
+      transition: transform 0.08s ease, filter 0.12s ease;
+    }
+
+    .level-card.lv2 { border-color: #ff8c24; background: linear-gradient(180deg, rgba(112, 34, 6, 0.95), rgba(46, 10, 4, 0.98)); }
+    .level-card.lv3 { border-color: #77f2ff; background: linear-gradient(180deg, rgba(64, 22, 92, 0.95), rgba(24, 8, 38, 0.98)); }
+    .level-card:hover:not(:disabled) { filter: brightness(1.14); transform: translateY(-2px); }
+    .level-card:disabled { opacity: 0.45; cursor: not-allowed; filter: grayscale(0.6); }
+
+    .lv-num {
+      font-family: "Press Start 2P", monospace;
+      font-size: 9px;
+      color: #ffe866;
+    }
+
+    .lv-name { font-size: 12px; font-weight: 800; line-height: 1.25; }
+    .lv-meta { font-size: 10px; color: #ffcf9c; margin-top: auto; }
+
+    /* Result / Reward / Ending Box */
+    .result-box {
+      background: linear-gradient(180deg, rgba(64, 12, 6, 0.96), rgba(32, 5, 4, 0.98));
+      border: 3px solid var(--hell-yellow);
+      border-radius: 14px;
+      padding: 14px 18px;
+      max-width: 540px;
+      width: 94%;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .result-box.ending-box {
+      background: linear-gradient(180deg, rgba(58, 18, 92, 0.97), rgba(24, 6, 40, 0.99));
+      border-color: #ffe666;
+      box-shadow: 0 0 34px rgba(100, 235, 255, 0.3), 0 12px 32px rgba(0, 0, 0, 0.7);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: 100%;
+    }
+
+    .stat-item {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 190, 0, 0.45);
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+
+    .stat-label { font-size: 10px; color: #ffcb8a; }
+    .stat-val { font-family: "Press Start 2P", monospace; font-size: 12px; color: var(--hell-yellow); margin-top: 3px; }
+
+    .reward-panel {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      background: linear-gradient(90deg, rgba(168, 22, 16, 0.45), rgba(255, 130, 0, 0.25));
+      border: 2px solid #ffcf33;
+      border-radius: 10px;
+      text-align: left;
+    }
+
+    .reward-panel.sandals {
+      background: linear-gradient(90deg, rgba(14, 96, 138, 0.5), rgba(80, 230, 255, 0.18));
+      border-color: #6df2ff;
+    }
+
+    .reward-panel canvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      flex-shrink: 0;
+      background: radial-gradient(circle, rgba(255, 220, 80, 0.32), rgba(0, 0, 0, 0.2));
+      border-radius: 8px;
+      border: 1px solid rgba(255, 215, 90, 0.55);
+    }
+
+    .reward-text-title { font-size: 13px; font-weight: 800; color: #ffe86e; margin-bottom: 2px; }
+    .reward-text-desc { font-size: 11.5px; color: #fff0cc; line-height: 1.35; }
+
+    .desktop-footer {
+      font-size: 11px;
+      color: #e6b891;
+      opacity: 0.92;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    /* Mobile Touch Controls */
+    .touch-controls {
+      position: fixed;
+      inset: auto 0 0 0;
+      display: none;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 10px 14px max(12px, env(safe-area-inset-bottom));
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    .touch-controls.active { display: flex; }
+
+    .dpad {
+      position: relative;
+      width: 128px;
+      height: 128px;
+      pointer-events: auto;
+      touch-action: none;
+    }
+
+    .dpad-btn {
+      position: absolute;
+      width: 42px;
+      height: 42px;
+      background: rgba(58, 12, 8, 0.76);
+      border: 2px solid rgba(255, 198, 46, 0.75);
+      border-radius: 10px;
+      color: var(--hell-gold);
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+    }
+
+    .dpad-btn.pressed { background: rgba(255, 115, 0, 0.9); color: #fff; transform: scale(0.95); }
+    .dpad-up { left: 43px; top: 0; }
+    .dpad-down { left: 43px; bottom: 0; }
+    .dpad-left { left: 0; top: 43px; }
+    .dpad-right { right: 0; top: 43px; }
+    .dpad-center {
+      position: absolute; left: 43px; top: 43px; width: 42px; height: 42px;
+      border-radius: 8px; background: rgba(34, 6, 4, 0.52);
+      border: 1px solid rgba(255, 180, 0, 0.35); pointer-events: none;
+    }
+
+    .action-cluster {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      pointer-events: auto;
+      touch-action: none;
+    }
+
+    .jump-btn {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 3px solid #a8f8ff;
+      background: radial-gradient(circle at 35% 30%, #6cf0ff 0%, #0f8ab8 65%, #063d59 100%);
+      color: #fff;
+      font-family: "Prompt", sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 0 rgba(4, 30, 48, 0.85);
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    .action-btn {
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      border: 3px solid #fff2a6;
+      background: radial-gradient(circle at 35% 30%, #ffd000 0%, #ff5e00 55%, #b8150c 100%);
+      color: #fff;
+      font-family: "Prompt", sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.15;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 5px 0 rgba(70, 5, 0, 0.85), 0 0 18px rgba(255, 110, 0, 0.55);
+      text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5);
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    .action-btn.pressed, .jump-btn.pressed { transform: translateY(3px) scale(0.95); filter: brightness(1.18); }
+
+    @media (hover: none) and (pointer: coarse), (max-width: 820px) {
+      .game-shell { justify-content: flex-start; padding-top: 6px; }
+      .stage-wrap { max-height: calc(100dvh - 180px); }
+      .touch-controls { display: flex; }
+      .desktop-footer { display: none; }
+      .pixel-tag { display: none; }
+      .level-grid { grid-template-columns: 1fr; max-width: 340px; }
+    }
+
+    @media (max-height: 500px) {
+      .arcade-topbar { padding: 2px 8px; }
+      .stage-wrap { max-height: calc(100dvh - 48px); }
+      .preview-strip, .controls-hint { display: none; }
+      .dpad { transform: scale(0.84); transform-origin: bottom left; }
+      .action-btn { width: 76px; height: 76px; font-size: 11px; }
+      .jump-btn { width: 56px; height: 56px; font-size: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-shell">
+    <!-- Top Bar -->
+    <header class="arcade-topbar">
+      <div class="title-badge">
+        <span class="pixel-tag" id="stageTag">LV.1</span>
+        <div class="topbar-title" id="topbarTitle">ต้นข้าวหลงยมโลก (3 ด่านเต็ม)</div>
+      </div>
+      <div class="topbar-actions">
+        <button id="menuTopBtn" class="icon-btn" type="button" title="หน้าเลือกด่าน">📋 ด่าน</button>
+        <button id="touchToggleBtn" class="icon-btn" type="button" title="สลับปุ่มสัมผัส">🎮 ปุ่ม</button>
+        <button id="soundToggleBtn" class="icon-btn" type="button" title="เปิด/ปิดเสียง">🔊 เปิด</button>
+      </div>
+    </header>
+
+    <!-- Game Stage -->
+    <main class="stage-wrap" id="stageWrap">
+      <canvas id="gameCanvas" width="480" height="270"></canvas>
+
+      <!-- Active Magic Pot Button (Unlocked after Level 1) -->
+      <button id="magicPotBtn" class="pot-hud-btn" type="button" title="กด E เพื่อใช้หม้อลงอาคมดูดผีทั้งจอ!">
+        <canvas id="potBtnCanvas" width="24" height="24"></canvas>
+        <span>หม้อลงอาคม (E)</span>
+        <span id="potCountBadge" class="pot-count-badge">x2</span>
+      </button>
+
+      <!-- Title Overlay -->
+      <section id="titleOverlay" class="overlay">
+        <h1 class="hero-logo">ต้นข้าว<br/>หลงยมโลก</h1>
+        <div class="hero-subtitle">ผจญภัย 3 ด่านเต็ม! ตั้งแต่หน้าประตูยมโลกถึงศาลาตัดสินคดี</div>
+
+        <div class="preview-strip">
+          <div class="preview-card">
+            <canvas id="previewHero" width="46" height="46"></canvas>
+            <span>น้องต้นข้าว</span>
+          </div>
+          <div class="preview-card">
+            <canvas id="previewCat" width="46" height="46"></canvas>
+            <span>เจ้าแมวสลิด</span>
+          </div>
+          <div class="preview-card">
+            <canvas id="previewBoss1" width="48" height="48"></canvas>
+            <span>ยามยมโลก</span>
+          </div>
+          <div class="preview-card">
+            <canvas id="previewBoss3" width="52" height="52"></canvas>
+            <span>พญายมไอที</span>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button id="startBtn" class="primary-btn" type="button">🔥 เริ่มด่านที่ 1</button>
+          <button id="openLevelSelectBtn" class="secondary-btn" type="button">📋 เลือกด่าน</button>
+        </div>
+
+        <div class="controls-hint">
+          <span><span class="kbd">WASD</span> / <span class="kbd">↑↓←→</span> เดิน</span>
+          <span><span class="kbd">SPACE</span> สาดน้ำมนต์</span>
+          <span><span class="kbd">Z</span> / <span class="kbd">SHIFT</span> กระโดด</span>
+          <span><span class="kbd">E</span> หม้อลงอาคม</span>
+        </div>
+
+        <div id="titleUnlockedBar" class="unlocked-bar"></div>
+      </section>
+
+      <!-- Level Select Overlay -->
+      <section id="levelSelectOverlay" class="overlay hidden">
+        <h2 style="margin:0; font-size:24px; color:#ffe03b; text-shadow:0 3px 0 #5e0c04;">📋 เลือกด่านผจญภัย</h2>
+        <div style="font-size:12px; color:#ffd7b3; margin-top:4px;">ปลดล็อกด่านและไอเทมวิเศษแล้วบันทึกไว้ในเครื่องอัตโนมัติ</div>
+        <div id="levelGrid" class="level-grid"></div>
+        <div class="btn-row">
+          <button id="closeLevelSelectBtn" class="secondary-btn" type="button">← กลับหน้าแรก</button>
+        </div>
+      </section>
+
+      <!-- Game Over Overlay -->
+      <section id="gameOverOverlay" class="overlay hidden">
+        <div class="result-box">
+          <h2 style="margin:0; font-size:28px; color:#ff4d36; text-shadow:0 3px 0 #3d0402;">GAME OVER</h2>
+          <div id="goSubtitle" style="font-size:13px; color:#ffd7b3;">น้องต้นข้าวพลาดท่าไปนิดเดียว ลองใหม่นะเจ้าสลิด!</div>
+          <div class="stats-grid">
+            <div class="stat-item">
+              <div class="stat-label">แต้มบุญด่านนี้</div>
+              <div class="stat-val" id="goScore">0</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label">แผ่เมตตา</div>
+              <div class="stat-val" id="goGhosts">0</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label">บัตรคิว</div>
+              <div class="stat-val" id="goTickets">0/3</div>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button id="retryBtn" class="primary-btn" type="button">🔄 ลองใหม่</button>
+            <button id="goSelectBtn" class="secondary-btn" type="button">📋 เลือกด่าน</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Stage Clear Overlay (Levels 1 & 2) -->
+      <section id="clearOverlay" class="overlay hidden">
+        <div class="result-box">
+          <h2 id="clearTitle" style="margin:0; font-size:22px; color:#ffe03b; text-shadow:0 3px 0 #661400;">🎉 เคลียร์ด่านสำเร็จ!</h2>
+          <div id="clearSub" style="font-size:12px; color:#ffe1b3;">ผ่านด่านเรียบร้อย! แต้มบุญล้นย่ามแล้ว!</div>
+
+          <div class="stats-grid">
+            <div class="stat-item">
+              <div class="stat-label">แต้มบุญด่านนี้</div>
+              <div class="stat-val" id="clearScore">0</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label">ผีที่ได้ไปเกิด</div>
+              <div class="stat-val" id="clearGhosts">0</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label">หัวใจคงเหลือ</div>
+              <div class="stat-val" id="clearHp">5/5</div>
+            </div>
+          </div>
+
+          <div id="rewardPanel" class="reward-panel">
+            <canvas id="rewardItemCanvas" width="60" height="60"></canvas>
+            <div>
+              <div id="rewardTitle" class="reward-text-title">🔓 ปลดล็อก!</div>
+              <div id="rewardDesc" class="reward-text-desc"></div>
+              <div id="rewardStorageNote" style="font-size:10px; color:#b8ffd6; margin-top:4px;"></div>
+            </div>
+          </div>
+
+          <div class="btn-row" style="margin-top:2px;">
+            <button id="nextLevelBtn" class="primary-btn" type="button">ไปด่านต่อไป →</button>
+            <button id="playAgainBtn" class="secondary-btn" type="button">เล่นซ้ำ</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Grand Ending Overlay (Level 3 Clear) -->
+      <section id="endingOverlay" class="overlay ending-theme hidden">
+        <div class="result-box ending-box">
+          <div style="font-family:'Press Start 2P', monospace; font-size:10px; color:#77f2ff; letter-spacing:1px;">★ MISSION COMPLETE ★</div>
+          <h2 style="margin:0; font-size:clamp(19px, 3.2vw, 26px); color:#ffe64d; text-shadow:0 3px 0 #4d1370; line-height:1.25;">
+            ได้ใบผ่านทางกลับวัดชลฯ<br/>ทันทำวัตรเช้า!
+          </h2>
+
+          <div style="display:flex; align-items:center; gap:12px; background:rgba(0,0,0,0.32); padding:8px 14px; border-radius:12px; border:1px solid rgba(119,242,255,0.45); width:100%;">
+            <canvas id="endingCatCanvas" width="52" height="52" style="image-rendering:pixelated; flex-shrink:0;"></canvas>
+            <div style="text-align:left; font-size:12px; color:#e9faff; line-height:1.4;">
+              <b style="color:#ffe866;">เจ้าแมวสลิด:</b><br/>
+              "เมี้ยว! ยินดีด้วยนะน้องต้นข้าว! เก่งที่สุดในสามโลกเลย กลับไปกินปลาทูที่วัดชลฯ กันเถอะ!"
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-item" style="border-color:#77f2ff;">
+              <div class="stat-label">แต้มบุญรวม 3 ด่าน</div>
+              <div class="stat-val" id="endTotalScore" style="color:#77f2ff;">0</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label">ด่าน 1 / 2</div>
+              <div class="stat-val" id="endL12" style="font-size:10px;">0 / 0</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label">ด่าน 3 (บอส)</div>
+              <div class="stat-val" id="endL3" style="font-size:10px;">0</div>
+            </div>
+          </div>
+
+          <div class="unlocked-bar">
+            <span class="unlocked-pill">🏺 หม้อลงอาคม</span>
+            <span class="unlocked-pill" style="border-color:#77f2ff; color:#c8fbff;">🩴 รองเท้าแตะช้างดาวลงอาคม</span>
+          </div>
+
+          <div class="btn-row" style="margin-top:4px;">
+            <button id="endingReplayBtn" class="primary-btn" type="button">🔥 เล่นใหม่ตั้งแต่ด่าน 1</button>
+            <button id="endingSelectBtn" class="secondary-btn" type="button">📋 เลือกด่าน</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="desktop-footer">
+      <b>WASD / ลูกศร</b> เดิน • <b>Spacebar</b> สาดน้ำมนต์ • <b>Z / Shift</b> กระโดด (ด่าน 3 โดด 2 จังหวะ!) • <b>E</b> หม้อลงอาคม • <b>M</b> เปิด/ปิดเสียง
+    </footer>
+  </div>
+
+  <!-- Mobile Virtual Controls -->
+  <div id="touchControls" class="touch-controls" aria-label="ปุ่มควบคุมบนมือถือ">
+    <div id="dpad" class="dpad">
+      <div class="dpad-btn dpad-up" data-dir="up">▲</div>
+      <div class="dpad-btn dpad-down" data-dir="down">▼</div>
+      <div class="dpad-btn dpad-left" data-dir="left">◄</div>
+      <div class="dpad-btn dpad-right" data-dir="right">►</div>
+      <div class="dpad-center"></div>
+    </div>
+    <div class="action-cluster">
+      <button id="jumpBtn" class="jump-btn" type="button">
+        <span style="font-size:16px; line-height:1;">⤒</span>
+        <span>โดด</span>
+      </button>
+      <button id="attackBtn" class="action-btn" type="button">
+        <span style="font-size:20px; line-height:1;">💦</span>
+        <span>สาดน้ำมนต์</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    "use strict";
+
+    /* =========================================================================
+       1. ข้อมูลด่านแบบ DATA-DRIVEN (LEVELS: ด่าน 1, 2, 3)
+          สามารถเพิ่มด่าน 4, 5, ... ต่อท้ายใน Array นี้ได้ทันที!
+       ========================================================================= */
+    const LEVELS = [
+      {
+        id: 1,
+        shortTitle: "ประตูยมโลก",
+        name: "ด่านตรวจหน้าประตูยมโลก (คิวยาวไม่มีเส้น)",
+        subtitle: "เก็บใบผ่านทางให้ครบ แล้วสาดน้ำมนต์ปราบยามหน้าประตู!",
+        worldWidth: 1680,
+        laneTop: 142,
+        laneBottom: 242,
+        playerStart: { x: 64, y: 192 },
+        gateX: 1580,
+        requiredTickets: 3,
+        maxHp: 5,
+        bgType: "hell_gate",
+        bgmMood: "gate",
+        theme: {
+          skyTop: "#2b0305", skyMid: "#7d1109", skyBottom: "#df4809",
+          roadBase: "#3b1712", roadAlt: "#4a1e16", roadBorder: "#a83814",
+          lavaBright: "#ffcf2b", lavaDeep: "#d92b0b",
+          mountainFar: "#380709", mountainMid: "#570d0a"
+        },
+        coins: [
+          { x: 180, y: 170, value: 50 }, { x: 215, y: 170, value: 50 }, { x: 250, y: 170, value: 50 },
+          { x: 350, y: 214, value: 50 }, { x: 390, y: 214, value: 50 },
+          { x: 520, y: 164, value: 50 }, { x: 560, y: 186, value: 50 }, { x: 600, y: 210, value: 50 },
+          { x: 740, y: 160, value: 50 }, { x: 780, y: 160, value: 50 },
+          { x: 920, y: 218, value: 50 }, { x: 960, y: 218, value: 50 }, { x: 1000, y: 218, value: 50 },
+          { x: 1120, y: 170, value: 50 }, { x: 1160, y: 190, value: 50 }, { x: 1200, y: 210, value: 50 },
+          { x: 1320, y: 164, value: 100 }, { x: 1360, y: 216, value: 100 }
+        ],
+        tickets: [
+          { x: 430, y: 174, label: "A-10" },
+          { x: 860, y: 198, label: "B-22" },
+          { x: 1245, y: 172, label: "VIP" }
+        ],
+        enemies: [
+          { type: "ghost", x: 300, y: 180, patrol: 52, speed: 30, hp: 1, variant: 0, queueNo: "099" },
+          { type: "ghost", x: 470, y: 212, patrol: 44, speed: 36, hp: 1, variant: 1, queueNo: "104" },
+          { type: "ghost", x: 610, y: 166, patrol: 60, speed: 34, hp: 1, variant: 0, queueNo: "108" },
+          { type: "ghost", x: 730, y: 218, patrol: 50, speed: 40, hp: 1, variant: 1, queueNo: "112" },
+          { type: "ghost", x: 890, y: 168, patrol: 56, speed: 42, hp: 1, variant: 0, queueNo: "119" },
+          { type: "ghost", x: 1010, y: 204, patrol: 48, speed: 44, hp: 1, variant: 1, queueNo: "123" },
+          { type: "ghost", x: 1135, y: 184, patrol: 54, speed: 42, hp: 1, variant: 0, queueNo: "127" },
+          { type: "ghost", x: 1270, y: 222, patrol: 46, speed: 46, hp: 1, variant: 1, queueNo: "131" },
+          { type: "ghost", x: 1365, y: 176, patrol: 40, speed: 44, hp: 1, variant: 0, queueNo: "135" }
+        ],
+        fireballSpawners: [
+          { triggerX: 160, stopX: 1480, interval: 2.9, speed: 122, lanes: [158, 192, 224] }
+        ],
+        boss: {
+          kind: "gate_guard",
+          name: "นายนิรยบาลเฝ้าประตู",
+          x: 1505, y: 192, hp: 10, speed: 44, triggerX: 1160, barTop: false
+        },
+        signs: [
+          { x: 120, text: "ด่านที่ 1" },
+          { x: 510, text: "กรุณาต่อคิว" },
+          { x: 930, text: "ห้ามแซง!" },
+          { x: 1340, text: "ประตูยมโลก →" }
+        ],
+        catQuips: [
+          "เมี้ยว! หลบเร็ว!", "ไม่มีเส้นก็วิ่งเอา!", "คิวยาวจังเลย!", "รีบเก็บใบผ่านทาง!", "เกือบไปแล้ว!"
+        ],
+        unlockReward: {
+          id: "magic_pot",
+          name: "หม้อลงอาคม",
+          spriteKey: "pot",
+          message: "ปลดล็อก: หม้อลงอาคม! นำไปใช้ดูดผีทั้งจอได้ในด่านต่อไป (กด E หรือปุ่มมุมขวาล่าง)"
+        }
+      },
+
+      {
+        id: 2,
+        shortTitle: "บึงไฟนรก",
+        name: "สะพานข้ามบึงไฟนรก (ลานกระทะทองแดง)",
+        subtitle: "กระโดดหลบเปลวไฟ กด E ใช้หม้อลงอาคมดูดผีกะทะทองแดง!",
+        worldWidth: 1840,
+        laneTop: 148,
+        laneBottom: 236,
+        playerStart: { x: 64, y: 192 },
+        gateX: 1735,
+        requiredTickets: 3,
+        maxHp: 5,
+        bgType: "lava_bridge",
+        bgmMood: "bridge",
+        theme: {
+          skyTop: "#240302", skyMid: "#941d06", skyBottom: "#ff6600",
+          roadBase: "#572614", roadAlt: "#6e3119", roadBorder: "#d96c1e",
+          lavaBright: "#ffe63b", lavaDeep: "#ff3300",
+          mountainFar: "#380904", mountainMid: "#661507"
+        },
+        coins: [
+          { x: 200, y: 176, value: 60 }, { x: 235, y: 176, value: 60 },
+          { x: 380, y: 214, value: 60 }, { x: 420, y: 214, value: 60 },
+          { x: 560, y: 162, value: 80 }, { x: 600, y: 162, value: 80 },
+          { x: 760, y: 196, value: 80 }, { x: 800, y: 196, value: 80 },
+          { x: 960, y: 168, value: 80 }, { x: 1000, y: 218, value: 80 },
+          { x: 1180, y: 184, value: 100 }, { x: 1220, y: 184, value: 100 },
+          { x: 1400, y: 170, value: 100 }, { x: 1440, y: 216, value: 100 }
+        ],
+        tickets: [
+          { x: 470, y: 168, label: "F-01" },
+          { x: 930, y: 214, label: "F-02" },
+          { x: 1365, y: 174, label: "F-03" }
+        ],
+        enemies: [
+          { type: "pan_ghost", x: 320, y: 188, patrol: 68, speed: 58, hp: 2, variant: 1, queueNo: "กะทะ!" },
+          { type: "wisp", x: 460, y: 212, patrol: 45, speed: 40, hp: 1, variant: 0, queueNo: "ไฟ!" },
+          { type: "pan_ghost", x: 630, y: 168, patrol: 76, speed: 62, hp: 2, variant: 1, queueNo: "ร้อน!" },
+          { type: "wisp", x: 790, y: 214, patrol: 55, speed: 44, hp: 1, variant: 0, queueNo: "ไฟ!" },
+          { type: "pan_ghost", x: 920, y: 174, patrol: 70, speed: 64, hp: 2, variant: 1, queueNo: "เดือด!" },
+          { type: "wisp", x: 1060, y: 196, patrol: 58, speed: 46, hp: 1, variant: 0, queueNo: "ไฟ!" },
+          { type: "pan_ghost", x: 1190, y: 220, patrol: 74, speed: 66, hp: 2, variant: 1, queueNo: "พุ่ง!" },
+          { type: "pan_ghost", x: 1340, y: 178, patrol: 68, speed: 66, hp: 2, variant: 1, queueNo: "ฮึ่ม!" },
+          { type: "wisp", x: 1440, y: 216, patrol: 50, speed: 48, hp: 1, variant: 0, queueNo: "ไฟ!" }
+        ],
+        fireballSpawners: [
+          { triggerX: 120, stopX: 1620, interval: 2.35, speed: 138, lanes: [160, 192, 224] }
+        ],
+        boss: {
+          kind: "bridge_boss",
+          name: "หัวหน้ายามเฝ้าสะพานกระทะทองแดง",
+          x: 1645, y: 192, hp: 14, speed: 52, triggerX: 1280, barTop: false
+        },
+        signs: [
+          { x: 125, text: "ด่านที่ 2" },
+          { x: 540, text: "ระวังร้อน!" },
+          { x: 980, text: "กด E ดูดผี" },
+          { x: 1470, text: "ปลายสะพาน →" }
+        ],
+        catQuips: [
+          "เมี้ยว! อุ้งเท้าร้อนแล้ว!", "กด E ใช้หม้อดูดผีเลย!", "กระโดดหลบไฟเร็ว!", "ผีกะทะพุ่งมาแล้ว!"
+        ],
+        unlockReward: {
+          id: "magic_sandals",
+          name: "รองเท้าแตะช้างดาวลงอาคม",
+          spriteKey: "sandals",
+          message: "ปลดล็อก: รองเท้าแตะช้างดาวลงอาคม! วิ่งไวขึ้น + กระโดด 2 จังหวะ (Double Jump) ในด่านที่ 3!"
+        }
+      },
+
+      {
+        id: 3,
+        shortTitle: "ศาลาตัดสินคดี",
+        name: "ศาลาตัดสินคดี (บอสพญายมบาลสายไอที)",
+        subtitle: "ใช้รองเท้าแตะช้างดาวโดด 2 จังหวะ หลบวงแดงและเอกสารคำสั่ง!",
+        worldWidth: 640,
+        laneTop: 146,
+        laneBottom: 242,
+        playerStart: { x: 84, y: 198 },
+        gateX: 590,
+        requiredTickets: 0,
+        maxHp: 5,
+        bgType: "cyber_court",
+        bgmMood: "boss",
+        theme: {
+          skyTop: "#0e0521", skyMid: "#2a0e4d", skyBottom: "#5c1b78",
+          roadBase: "#241438", roadAlt: "#311c4a", roadBorder: "#d6a42b",
+          lavaBright: "#59f3ff", lavaDeep: "#254e7a",
+          mountainFar: "#1a0a2e", mountainMid: "#361257"
+        },
+        coins: [
+          { x: 170, y: 170, value: 100 }, { x: 240, y: 218, value: 100 },
+          { x: 310, y: 168, value: 100 }, { x: 380, y: 222, value: 100 }
+        ],
+        tickets: [],
+        enemies: [
+          { type: "ghost", x: 290, y: 172, patrol: 45, speed: 38, hp: 1, variant: 0, queueNo: "PDF" },
+          { type: "ghost", x: 390, y: 222, patrol: 45, speed: 42, hp: 1, variant: 1, queueNo: "404" }
+        ],
+        fireballSpawners: [],
+        boss: {
+          kind: "it_yama",
+          name: "พญายมบาลสายไอที",
+          x: 470, y: 192, hp: 22, speed: 56, triggerX: 0, barTop: true
+        },
+        signs: [
+          { x: 110, text: "ศาลยมโลก" },
+          { x: 520, text: "SERVER" }
+        ],
+        catQuips: [
+          "เมี้ยว! บอสใส่แว่นไซเบอร์!", "โดด 2 จังหวะหลบวงแดง!", "กด E หม้อลงอาคมช่วยได้!", "สู้เพื่อทำวัตรเช้า!"
+        ],
+        unlockReward: null
+      }
+
+      /* =======================================================================
+         วิธีเพิ่มด่านที่ 4, 5, ... ในอนาคต:
+         คัดลอกโครงสร้างออบเจกต์ด้านบนมาต่อท้ายใน LEVELS ได้เลย!
+         รองรับ bgType: "hell_gate" | "lava_bridge" | "cyber_court"
+         ======================================================================= */
+    ];
+
+    const SAVE_KEY = "tonkhao_hellbreak_save";
+
+    function loadSaveData() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return { unlockedLevels: [1], unlockedItems: [], bestScores: {}, totalRunScore: 0 };
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.unlockedLevels) || !parsed.unlockedLevels.length) parsed.unlockedLevels = [1];
+        if (!Array.isArray(parsed.unlockedItems)) parsed.unlockedItems = [];
+        if (!parsed.bestScores || typeof parsed.bestScores !== "object") parsed.bestScores = {};
+        return parsed;
+      } catch (e) {
+        return { unlockedLevels: [1], unlockedItems: [], bestScores: {}, totalRunScore: 0 };
+      }
+    }
+
+    function persistSave(updater) {
+      try {
+        const data = loadSaveData();
+        updater(data);
+        localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+        return data;
+      } catch (e) {
+        return loadSaveData();
+      }
+    }
+
+    function hasItem(itemId) {
+      return loadSaveData().unlockedItems.includes(itemId);
+    }
+
+    /* =========================================================================
+       2. ระบบสังเคราะห์เสียง 8-BIT CHIPTUNE (Web Audio API)
+       ========================================================================= */
+    class RetroAudio {
+      constructor() {
+        this.ctx = null;
+        this.masterGain = null;
+        this.muted = false;
+        this.bgmTimer = null;
+        this.bgmStep = 0;
+        this.bgmPlaying = false;
+      }
+
+      ensure() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return false;
+          this.ctx = new AC();
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.value = this.muted ? 0 : 0.34;
+          this.masterGain.connect(this.ctx.destination);
+        }
+        if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+        return true;
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        if (this.masterGain && this.ctx) {
+          this.masterGain.gain.setValueAtTime(this.muted ? 0 : 0.34, this.ctx.currentTime);
+        }
+        return this.muted;
+      }
+
+      tone(freq, dur, type = "square", vol = 0.24, slideTo = null, delay = 0) {
+        if (this.muted || !this.ensure()) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), now + dur);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain); gain.connect(this.masterGain);
+        osc.start(now); osc.stop(now + dur + 0.02);
+      }
+
+      noise(dur, vol = 0.16, delay = 0, hpFreq = 900) {
+        if (this.muted || !this.ensure()) return;
+        const count = Math.floor(this.ctx.sampleRate * dur);
+        const buf = this.ctx.createBuffer(1, count, this.ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < count; i++) d[i] = Math.random() * 2 - 1;
+        const src = this.ctx.createBufferSource(); src.buffer = buf;
+        const filter = this.ctx.createBiquadFilter(); filter.type = "highpass"; filter.frequency.value = hpFreq;
+        const gain = this.ctx.createGain();
+        const now = this.ctx.currentTime + delay;
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        src.connect(filter); filter.connect(gain); gain.connect(this.masterGain);
+        src.start(now);
+      }
+
+      playSplash() {
+        this.noise(0.11, 0.18, 0, 1400);
+        this.tone(720, 0.06, "triangle", 0.2, 1280, 0);
+        this.tone(980, 0.08, "sine", 0.18, 1620, 0.04);
+      }
+
+      playJump(isDouble = false) {
+        if (isDouble) {
+          this.tone(420, 0.08, "triangle", 0.2, 920, 0);
+          this.tone(680, 0.1, "sine", 0.16, 1340, 0.05);
+        } else {
+          this.tone(240, 0.11, "square", 0.14, 580, 0);
+        }
+      }
+
+      playMeow() {
+        if (this.muted || !this.ensure()) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(640, now);
+        osc.frequency.exponentialRampToValueAtTime(1180, now + 0.07);
+        osc.frequency.exponentialRampToValueAtTime(840, now + 0.18);
+        osc.frequency.exponentialRampToValueAtTime(520, now + 0.26);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.24, now + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.connect(gain); gain.connect(this.masterGain);
+        osc.start(now); osc.stop(now + 0.3);
+      }
+
+      playMagicPot() {
+        // Dramatic suction vortex + sacred bell chord
+        this.noise(0.55, 0.22, 0, 500);
+        this.tone(200, 0.45, "sawtooth", 0.2, 980, 0);
+        this.tone(523, 0.25, "triangle", 0.22, 1047, 0.12);
+        this.tone(784, 0.3, "sine", 0.22, 1568, 0.22);
+      }
+
+      playCoin() { this.tone(988, 0.06, "square", 0.16); this.tone(1319, 0.14, "square", 0.18, null, 0.055); }
+      playTicket() { [523, 659, 784, 1047, 1319].forEach((n, i) => this.tone(n, 0.09, "square", 0.16, null, i * 0.05)); }
+      playPurify() { this.tone(880, 0.14, "sine", 0.2, 1320); this.tone(1320, 0.18, "triangle", 0.18, 1760, 0.05); }
+      playHit() { this.noise(0.16, 0.24, 0, 260); this.tone(240, 0.18, "sawtooth", 0.24, 70); }
+      playBossHit() { this.noise(0.08, 0.2, 0, 420); this.tone(180, 0.12, "square", 0.2, 92); }
+      playAlert() { this.tone(880, 0.07, "square", 0.12); this.tone(660, 0.07, "square", 0.1, null, 0.08); }
+      playGateOpen() { [392, 523, 659, 784, 1047].forEach((n, i) => this.tone(n, 0.14, "sawtooth", 0.15, null, i * 0.075)); }
+
+      playFanfare(grand = false) {
+        const seq = grand
+          ? [[523,0.11],[659,0.11],[784,0.11],[1047,0.18],[784,0.1],[1047,0.18],[1319,0.42]]
+          : [[523,0.11],[659,0.11],[784,0.11],[1047,0.22],[784,0.1],[1047,0.34]];
+        let t = 0;
+        seq.forEach(([f, d]) => {
+          this.tone(f, d, "square", 0.21, null, t);
+          this.tone(f * 0.5, d, "triangle", 0.17, null, t);
+          t += d + 0.025;
+        });
+      }
+
+      playGameOver() {
+        let t = 0;
+        [[392,0.16],[349,0.16],[330,0.18],[262,0.38]].forEach(([f, d]) => {
+          this.tone(f, d, "sawtooth", 0.19, f * 0.92, t);
+          t += d + 0.04;
+        });
+      }
+
+      startBGM(mood = "gate") {
+        this.stopBGM();
+        if (!this.ensure()) return;
+        this.bgmPlaying = true;
+        this.bgmStep = 0;
+
+        const tracks = {
+          gate: {
+            ms: 118,
+            lead: [440,0,523,587,659,0,587,523, 440,0,392,440,523,0,392,0, 440,0,523,659,784,0,659,587, 523,0,440,392,440,0,0,0],
+            bass: [110,110,220,110, 131,131,196,131, 147,147,220,147, 98,98,196,110, 110,110,220,110, 165,165,196,165, 131,131,196,131, 110,98,110,0]
+          },
+          bridge: {
+            ms: 108,
+            lead: [523,0,587,659,784,0,659,587, 523,0,440,523,659,0,440,0, 587,0,659,784,880,0,784,659, 587,0,523,440,523,0,0,0],
+            bass: [131,131,262,131, 147,147,220,147, 165,165,262,165, 110,110,220,131, 147,147,294,147, 165,165,247,165, 196,196,262,196, 131,110,131,0]
+          },
+          boss: {
+            ms: 102,
+            lead: [330,0,392,440,494,0,587,523, 494,0,440,392,330,0,494,0, 392,0,494,587,659,0,587,494, 440,392,330,294,330,0,0,0],
+            bass: [82,82,165,82, 98,98,196,98, 110,110,220,110, 98,98,196,82, 82,82,165,82, 123,123,247,123, 110,110,220,110, 98,82,82,0]
+          }
+        };
+        const tr = tracks[mood] || tracks.gate;
+
+        this.bgmTimer = setInterval(() => {
+          if (!this.bgmPlaying || this.muted) return;
+          const i = this.bgmStep % tr.lead.length;
+          if (tr.lead[i] > 0) this.tone(tr.lead[i], 0.09, "square", 0.06);
+          if (tr.bass[i] > 0) this.tone(tr.bass[i], 0.095, "triangle", 0.1);
+          if (i % 4 === 0) this.tone(110, 0.055, "sine", 0.11, 45);
+          else if (i % 4 === 2) this.noise(0.03, 0.04, 0, 2400);
+          this.bgmStep++;
+        }, tr.ms);
+      }
+
+      stopBGM() {
+        this.bgmPlaying = false;
+        if (this.bgmTimer) { clearInterval(this.bgmTimer); this.bgmTimer = null; }
+      }
+    }
+
+    const audio = new RetroAudio();
+
+    /* =========================================================================
+       3. ตัวสร้างสไปรต์ PIXEL ART 24x24 & 32x32 (Canvas 2D)
+       ========================================================================= */
+    function buildSprite(rows, palette) {
+      const h = rows.length, w = rows[0].length;
+      const c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      const g = c.getContext("2d");
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < rows[y].length; x++) {
+          const ch = rows[y][x];
+          if (ch === "." || ch === " ") continue;
+          if (palette[ch]) { g.fillStyle = palette[ch]; g.fillRect(x, y, 1, 1); }
+        }
+      }
+      return c;
+    }
+
+    const PAL_TONKHAO = {
+      K:"#1e1210", H:"#4d3528", U:"#6b5040", S:"#f4cca6", s:"#e5b890", P:"#e5a080",
+      E:"#1d1412", M:"#a84438", W:"#f7f3e4", D:"#ded5bc",
+      G:"#1f8a4c", g:"#156335", Y:"#f2c94c", T:"#1e8a4c", N:"#263a66"
+    };
+    const TONKHAO_IDLE = [
+      "........HHHHHHHH........",
+      "......HHKHHHHHHKHH......",
+      ".....HHKHHHHHHHHKHH.....",
+      ".....HHKKKKKKKKKKHH.....",
+      ".....UUSSSSSSSSSSUU.....",
+      "....SUsSEESSSSEESsUS....",
+      "....SUSSSSSSSSSSSSUS....",
+      ".....SSPPSSMMSSPPSS.....",
+      "......SSSSPPPPSSSS......",
+      "......WWWWWGWWWWWW......",
+      ".....WWWWWWGWWWWWWW.....",
+      "....SSWWTWTWTWTWWSS.....",
+      "....SSWWWWGWWWWWWSS.....",
+      "....SSWWWGWWWWWWWSS.....",
+      ".....DWWGGGGGGWWWD......",
+      ".....GGGGYGGGGGGGG......",
+      ".....GGGGGGGGGGGGg......",
+      ".....gggGGGGGGgGGg......",
+      "......GGGGGGGGGGG.......",
+      "......GGGG..GGGG........",
+      "......SSS....SSS........",
+      "......SSS....SSS........",
+      ".....NNNN....NNNN.......",
+      ".....NNN......NNN......."
+    ];
+    const TONKHAO_WALK1 = [
+      "........HHHHHHHH........",
+      "......HHKHHHHHHKHH......",
+      ".....HHKHHHHHHHHKHH.....",
+      ".....HHKKKKKKKKKKHH.....",
+      ".....UUSSSSSSSSSSUU.....",
+      "....SUsSEESSSSEESsUS....",
+      "....SUSSSSSSSSSSSSUS....",
+      ".....SSPPSSMMSSPPSS.....",
+      "......SSSSPPPPSSSS......",
+      "......WWWWWGWWWWWW......",
+      ".....WWWWWWGWWWWWWW.....",
+      "....SSWWTWTWTWTWWSS.....",
+      "....SSWWWWGWWWWWWSS.....",
+      "....SSWWWGWWWWWWWSS.....",
+      ".....DWWGGGGGGWWWD......",
+      ".....GGGGYGGGGGGGG......",
+      ".....GGGGGGGGGGGGg......",
+      ".....gggGGGGGGgGGg......",
+      "......GGGGGGGGGGG.......",
+      ".....GGGG....GGGG.......",
+      "....SSS.......SSS.......",
+      "....SSS........SSS......",
+      "...NNNN........NNNN.....",
+      "....NN..........NNN....."
+    ];
+    const TONKHAO_WALK2 = [
+      "........HHHHHHHH........",
+      "......HHKHHHHHHKHH......",
+      ".....HHKHHHHHHHHKHH.....",
+      ".....HHKKKKKKKKKKHH.....",
+      ".....UUSSSSSSSSSSUU.....",
+      "....SUsSEESSSSEESsUS....",
+      "....SUSSSSSSSSSSSSUS....",
+      ".....SSPPSSMMSSPPSS.....",
+      "......SSSSPPPPSSSS......",
+      "......WWWWWGWWWWWW......",
+      ".....WWWWWWGWWWWWWW.....",
+      "....SSWWTWTWTWTWWSS.....",
+      "....SSWWWWGWWWWWWSS.....",
+      "....SSWWWGWWWWWWWSS.....",
+      ".....DWWGGGGGGWWWD......",
+      ".....GGGGYGGGGGGGG......",
+      ".....GGGGGGGGGGGGg......",
+      ".....gggGGGGGGgGGg......",
+      "......GGGGGGGGGGG.......",
+      ".......GGGG..GGGG.......",
+      ".......SSS....SSS.......",
+      "......SSS......SSS......",
+      "......NNNN....NNNN......",
+      "......NNN......NN......."
+    ];
+    const TONKHAO_ATTACK = [
+      "........HHHHHHHH........",
+      "......HHKHHHHHHKHH......",
+      ".....HHKHHHHHHHHKHH.....",
+      ".....HHKKKKKKKKKKHH.....",
+      ".....UUSSSSSSSSSSUU.....",
+      "....SUsSEESSSSEESsUS....",
+      "....SUSSSSSSSSSSSSUS....",
+      ".....SSPPSSMMSSPPSS.....",
+      "......SSSSPPPPSSSS......",
+      "......WWWWWGWWWWWW......",
+      ".....WWWWWWGWWWWWWSS....",
+      "....SSWWTWTWTWTWWWWSSS..",
+      "....SSWWWWGWWWWWWWWWSS..",
+      ".....DWWWGWWWWWWWWWW....",
+      ".....DWWGGGGGGWWWD......",
+      ".....GGGGYGGGGGGGG......",
+      ".....GGGGGGGGGGGGg......",
+      ".....gggGGGGGGgGGg......",
+      "......GGGGGGGGGGG.......",
+      ".....GGGG...GGGG........",
+      ".....SSS.....SSS........",
+      "....SSS.......SSS.......",
+      "....NNNN.....NNNN.......",
+      "....NNN.......NNN......."
+    ];
+    const SPR_TONKHAO = {
+      idle: buildSprite(TONKHAO_IDLE, PAL_TONKHAO),
+      walk1: buildSprite(TONKHAO_WALK1, PAL_TONKHAO),
+      walk2: buildSprite(TONKHAO_WALK2, PAL_TONKHAO),
+      attack: buildSprite(TONKHAO_ATTACK, PAL_TONKHAO)
+    };
+
+    const PAL_CAT = { O:"#d99a4e", T:"#704224", C:"#fae8cb", P:"#f294a0", E:"#1e1612", G:"#3ec46d" };
+    const CAT_WALK1 = [
+      "........................","........................","........................","........................",
+      "........................","........................","........................","........................",
+      "........................","............T..T........","...........TPT.TPT......","...........OOOOOOO......",
+      "..........OOTOTOTOO.....","..........OEGOPOGEO.....","..........OOCCCCCOO.....","..TT...OOOOOOOCOOO......",
+      ".T..T.OTTOOTTOCCOO......",".T...TOOOOTOOOCCOO......","......OOTTOOTTOOO.......","......OOCCCCCCCCO.......",
+      "......CC..CC..CC........","......CC..CC...CC.......","........................","........................"
+    ];
+    const CAT_WALK2 = [
+      "........................","........................","........................","........................",
+      "........................","........................","........................","........................",
+      "........................","............T..T........","...........TPT.TPT......","...........OOOOOOO......",
+      "..........OOTOTOTOO.....","..........OEGOPOGEO.....","..........OOCCCCCOO.....","...TT..OOOOOOOCOOO......",
+      "..T..TOOTTOOTTOCCOO.....","..T..TOOOOTOOOCCOO......","......OOTTOOTTOOO.......","......OOCCCCCCCCO.......",
+      ".......CC..CC..CC.......","......CC...CC..CC.......","........................","........................"
+    ];
+    const SPR_CAT = { walk1: buildSprite(CAT_WALK1, PAL_CAT), walk2: buildSprite(CAT_WALK2, PAL_CAT) };
+
+    const GHOST_FRAME = [
+      "........................",".........BBBBBB.........",".......BBBBBBBBBB.......","......BBBBbBBbBBBB......",
+      ".....BBBKBBbbBBKBBB.....",".....BBBRBBbbBBRBBB.....",".....BBBBBBBBBBBBBB.....",".....BBBBKKKKKKBBBB.....",
+      ".....BBBBKRRRRKBBBB.....",".....BBBBbBBBBbBBBB.....",".....BBBBBBBBBBBBBB..PP.","....BBBBbbbbbbbbBBBB.Pr.",
+      "....bBBBbbbbbbbbBBBb.PP.","....bBBBBBBBBBBBBBBb....","....bBBbBBBBBBBBbBBb....","....bBBbBBBBBBBBbBBb....",
+      ".....bBBBBBBBBBBBBb.....",".....bBBbbBBBBbbBBb.....",".....DDbb..bb..bbDD.....",".....DD...DDDD...DD.....",
+      "........................","........................","........................","........................"
+    ];
+    const SPR_GHOST = [
+      buildSprite(GHOST_FRAME, { B:"#cfe0e8", b:"#93aebd", D:"#566c7a", R:"#ff4422", K:"#1c1317", P:"#fff2cc", r:"#d63322" }),
+      buildSprite(GHOST_FRAME, { B:"#f2c6b6", b:"#c98373", D:"#804037", R:"#ffe02e", K:"#240c0a", P:"#fff2cc", r:"#d63322" })
+    ];
+
+    // ผีกะทะทองแดง (ด่าน 2)
+    const PAN_GHOST_FRAME = [
+      ".........YY..YY.........","........YYYYYYYY........",".......RRRRRRRRRR.......","......RRKKKKKKKKRR......",
+      ".....RRKOOOOOOOOkRR.....",".....RKOOKOOOOOOkOR.....",".....RKOEKOOKKOEokR.....",".....RKOOOOOOOOOOOR.....",
+      ".....RKOOOKKKKOOOkR.....",".....RKOOKRRRRKOOkR.....","...GGGGGGCCCCCCGGGGGG...","..GYYYYYGGCCCCGGYYYYYG..",
+      "..GYYYYYYYYYYYYYYYYYYG..","..GGGGGGGGGGGGGGGGGGGG..","...gGGGGGGGGGGGGGGGGg...","...gGGGgGGGGGGGGgGGGg...",
+      "....gGGGgGGGGGGgGGGg....",".....gGGGGGGGGGGGGg.....","......ggGGGGGGGGgg......","........gggggggg........",
+      "........................","........................","........................","........................"
+    ];
+    const SPR_PAN_GHOST = buildSprite(PAN_GHOST_FRAME, {
+      Y:"#ffe033", R:"#ff4514", K:"#1e0604", O:"#f26b1d", k:"#b8380b",
+      E:"#fff6b3", C:"#ffad42", G:"#d98a16", g:"#8c4c08", o:"#d45015"
+    });
+
+    // บอสยามด่าน 1 & 2
+    const BOSS_GUARD_ROWS = [
+      ".....s..........................",
+      "....sSs.........................",
+      "....sSs......HH......HH.........",
+      ".....S......HRRH....HRRH........",
+      ".....S.....HHKRRHHHHKRRHH.......",
+      ".....S.....GGGGGGGGGGGGGG.......",
+      ".....S.....RRRRRRRRRRRRRR.......",
+      ".....S....RRRRKRREERRKRRRR......",
+      ".....S....RRRKKRRRRRRKKRRR......",
+      ".....S....RRRRRRKKKKRRRRRR......",
+      ".....S.....RRRRWWWWWWRRRR.......",
+      ".....S.....rRRRRRRRRRRRRr.......",
+      ".....S...GGGGGGGGGGGGGGGGGG.....",
+      ".....S..GggggGGGGGGGGGGggggG....",
+      ".....S.RRRRRGGGGGGGGGGGGRRRRR...",
+      ".....S.RRRRrRRRRRRRRRRRRrRRRR...",
+      ".....S.RRRRRRRRrRRRRrRRRRRRRR...",
+      ".....RRRRRRrRRRRRRRRRRRRrRRRR...",
+      ".....GGRRRrRRRRRRRRRRRRRRrRRR...",
+      ".....S.RRRRRRRRRRRRRRRRRRRRRR...",
+      ".....S..rRRGGGGGGGGGGGGGGrr.....",
+      ".....S...GGgGGgGGGGGGgGGgGG.....",
+      ".....S...gGGGGGGGGGGGGGGGGg.....",
+      ".....S...GGGGgGGGGGGGGgGGGG.....",
+      ".....S...GGGG..GGGGGG..GGGG.....",
+      ".....S...RRRR...RRRR...RRRR.....",
+      ".....S...RRRR..........RRRR.....",
+      ".....S...rRRR..........RRRr.....",
+      ".....S...GGGG..........GGGG.....",
+      ".....S...rRRR..........RRRr.....",
+      ".....S...KKKK..........KKKK.....",
+      ".....S..KKKKK..........KKKKK...."
+    ];
+    const SPR_BOSS_GUARD = buildSprite(BOSS_GUARD_ROWS, {
+      K:"#1c0504", R:"#c9241a", r:"#8a110a", H:"#f5e1a4",
+      G:"#ffbe1c", g:"#b56f00", E:"#ffe838", S:"#9e9ea8", s:"#d9e3eb", W:"#fff5d6"
+    });
+    const SPR_BOSS_BRIDGE = buildSprite(BOSS_GUARD_ROWS, {
+      K:"#240702", R:"#e6530e", r:"#a32b05", H:"#ffe899",
+      G:"#ffd024", g:"#b87300", E:"#ffffff", S:"#f5a623", s:"#ffe885", W:"#fff5d6"
+    });
+
+    // บอสใหญ่ด่าน 3: พญายมบาลสายไอที (32x32 พร้อมแว่นไซเบอร์ + แท็บเล็ตโฮโลแกรม!)
+    const BOSS_IT_ROWS = [
+      "...........GGGGGGGGGG...........",
+      ".........GGggggGGGGggGG.........",
+      "........GGYYYYYYYYYYYYGG........",
+      ".......GGRRRRRRRRRRRRRRGG.......",
+      ".......GGPPPPPPPPPPPPPPGG.......",
+      "......PPRRPPPPPPPPPPPPRRPP......",
+      "......PPKCCCCCCCCCCCCCCKPP......",
+      "......PPKCBBCCBBBBCCBBCKPP......",
+      "......PPKCCCCCCCCCCCCCCKPP......",
+      "......PPPPPPRRRRRRRRPPPPPP......",
+      ".......PPPPPKWWWWWWKPPPPP.......",
+      "........pPPPPRRRRRRPPPPp........",
+      "......GGGGGGGGGGGGGGGGGGGG......",
+      ".....GGggggCCCCCCCCCCggggGG.....",
+      "....PPPPPPGGGGGGGGGGGGPPPPPP....",
+      "...PPPPPpPPPPPPPPPPPPPPpPPPPP...",
+      "...PPPPPPPPPPpGGGGpPPPPPPPPPP...",
+      "...PPCCCCCCCCCPPPPPPpPPPPPPPP...",
+      "...PCBBBBBCCCCCPPPPPPPPPPPPPP...",
+      "...PCBWBBWCCCCCPPPPPPPPPPPPPP...",
+      "...PCCCCCCCCCCGGGGGGGGGGGPPPP...",
+      "....pPPPPPGGGggggGGGGgggGGpp....",
+      ".....PPPPGGGCCCCCCCCCCCCGGG.....",
+      ".....PPPPGGGgGGGGGGGGGGgGGG.....",
+      "......PPPPGGGG..GGGG..GGGG......",
+      "......PPPPPPPP..PPPP..PPPP......",
+      "......PPPPPPPP........PPPP......",
+      "......pPPPPPPp........pPPP......",
+      "......GGGGGGGG........GGGG......",
+      "......pPPPPPPp........pPPP......",
+      "......KKKKKKKK........KKKK......",
+      ".....KKKKKKKKK........KKKKK....."
+    ];
+    const SPR_BOSS_IT = buildSprite(BOSS_IT_ROWS, {
+      K:"#12051f", P:"#6b228c", p:"#43125c", R:"#e6243d",
+      G:"#ffd02b", g:"#a67300", Y:"#fff194",
+      C:"#59f3ff", B:"#14669c", W:"#ffffff"
+    });
+
+    // ไอเทมปลดล็อก 1: หม้อลงอาคม
+    const POT_ROWS = [
+      "........YYYYYY..........","......YRRRRRRRRY........",".....RRYYYYYYYYRR.......",".....RRRRRYRRRRRR.......",
+      "......rRRRRRRRRr........",".......KBBBBBBK.........","......KBBLLBBBBK........","....KKBBBBBBBBBBKK......",
+      "...KBBLLBBBBBBBBBBK.....","..KBBLLBBYYYYYYBBBBK....","..KBBBBBYRRYRRYBBBBK....","..KBBBBBYRRYYRYBBBBK....",
+      "..KBBbBBYRRYRRYBbBBK....","..KBBbBBYYYYYYYBbBBK....","...KBBbBBBBBBBBbBBK.....","...KBBbbBBBBBBbbBBK.....",
+      "....KBBbbbBBbbbBBK......",".....KKbbbbbbbbKK.......",".......KKKKKKKK.........","........................"
+    ];
+    const SPR_POT = buildSprite(POT_ROWS, {
+      K:"#2b1109", B:"#a85a32", b:"#75371c", L:"#d9824c", R:"#d91c1c", r:"#940d0d", Y:"#ffdf40", W:"#fff3cc"
+    });
+
+    // ไอเทมปลดล็อก 2: รองเท้าแตะช้างดาวลงอาคม (ขาว-น้ำเงิน + ออร่าทอง/ฟ้า!)
+    const SANDALS_ROWS = [
+      "........................","....C......C......C.....","...CWC....CWC....CWC....","....C......C......C.....",
+      "........................","....BBBBBB...BBBBBB.....","...BWWWWWWB.BWWWWWWB....","..BWBBWWBBWBBWBBWWBWB...",
+      "..BWWBBBBWWBBWWBBBBWB...","..BWWWBBWWWBBWWWBBWWB...","..BWWYBBYWWBBWWYBBYWB...","..BWWWWWWWWBBWWWWWWWB...",
+      "..BWWWWWWWWBBWWWWWWWB...","...BWWWWWWB..BWWWWWB....","...BCCCCCCB..BCCCCCB....","....BBBBBB....BBBBBB....",
+      "........................","........................","........................","........................"
+    ];
+    const SPR_SANDALS = buildSprite(SANDALS_ROWS, {
+      B:"#1755a6", W:"#f5f9ff", Y:"#ffe033", C:"#59f3ff"
+    });
+
+    const ITEM_SPRITES = { pot: SPR_POT, sandals: SPR_SANDALS };
+
+    function renderPreview(canvasId, sprite, labelText = null) {
+      const c = document.getElementById(canvasId);
+      if (!c) return;
+      const g = c.getContext("2d");
+      g.imageSmoothingEnabled = false;
+      g.clearRect(0, 0, c.width, c.height);
+      const scale = Math.min(c.width / sprite.width, c.height / sprite.height) * 0.92;
+      const dw = sprite.width * scale, dh = sprite.height * scale;
+      g.drawImage(sprite, (c.width - dw) / 2, (c.height - dh) / 2, dw, dh);
+      if (labelText) {
+        g.font = "bold 7px Prompt, sans-serif";
+        g.fillStyle = "#166b3a";
+        g.textAlign = "center";
+        g.fillText(labelText, c.width / 2, c.height / 2 + 1);
+      }
+    }
+
+    renderPreview("previewHero", SPR_TONKHAO.idle, "วัดชล");
+    renderPreview("previewCat", SPR_CAT.walk1);
+    renderPreview("previewBoss1", SPR_BOSS_GUARD);
+    renderPreview("previewBoss3", SPR_BOSS_IT);
+    renderPreview("potBtnCanvas", SPR_POT);
+    renderPreview("endingCatCanvas", SPR_CAT.walk1);
+
+    /* =========================================================================
+       4. INPUT (KEYBOARD + MOBILE TOUCH)
+       ========================================================================= */
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    ctx.imageSmoothingEnabled = false;
+
+    const input = {
+      up: false, down: false, left: false, right: false,
+      attack: false, attackJustPressed: false,
+      jumpJustPressed: false
+    };
+
+    const keyMap = {
+      ArrowUp: "up", KeyW: "up",
+      ArrowDown: "down", KeyS: "down",
+      ArrowLeft: "left", KeyA: "left",
+      ArrowRight: "right", KeyD: "right",
+      Space: "attack"
+    };
+
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "KeyM") { toggleSoundUI(); return; }
+      if (e.code === "KeyE" && state.mode === "playing") { activateMagicPot(); return; }
+      if ((e.code === "KeyZ" || e.code === "ShiftLeft" || e.code === "ShiftRight" || e.code === "KeyJ") && state.mode === "playing") {
+        e.preventDefault();
+        input.jumpJustPressed = true;
+        return;
+      }
+      const action = keyMap[e.code];
+      if (!action) return;
+      e.preventDefault();
+      if (action === "attack" && !input.attack) input.attackJustPressed = true;
+      input[action] = true;
+    });
+
+    window.addEventListener("keyup", (e) => {
+      const action = keyMap[e.code];
+      if (!action) return;
+      e.preventDefault();
+      input[action] = false;
+    });
+
+    // D-Pad pointer handling
+    const dpad = document.getElementById("dpad");
+    const dpadBtns = {
+      up: dpad.querySelector(".dpad-up"), down: dpad.querySelector(".dpad-down"),
+      left: dpad.querySelector(".dpad-left"), right: dpad.querySelector(".dpad-right")
+    };
+    let dpadPointerId = null;
+
+    function updateDpadFromPoint(cx0, cy0) {
+      const rect = dpad.getBoundingClientRect();
+      const dx = cx0 - (rect.left + rect.width / 2);
+      const dy = cy0 - (rect.top + rect.height / 2);
+      const t = 14;
+      input.left = dx < -t; input.right = dx > t; input.up = dy < -t; input.down = dy > t;
+      Object.keys(dpadBtns).forEach((k) => dpadBtns[k].classList.toggle("pressed", input[k]));
+    }
+    function clearDpad() {
+      input.up = input.down = input.left = input.right = false;
+      Object.keys(dpadBtns).forEach((k) => dpadBtns[k].classList.remove("pressed"));
+    }
+    dpad.addEventListener("pointerdown", (e) => { e.preventDefault(); dpadPointerId = e.pointerId; dpad.setPointerCapture(e.pointerId); updateDpadFromPoint(e.clientX, e.clientY); });
+    dpad.addEventListener("pointermove", (e) => { if (e.pointerId === dpadPointerId) { e.preventDefault(); updateDpadFromPoint(e.clientX, e.clientY); } });
+    const endDpad = (e) => { if (e.pointerId === dpadPointerId) { dpadPointerId = null; clearDpad(); } };
+    dpad.addEventListener("pointerup", endDpad); dpad.addEventListener("pointercancel", endDpad);
+
+    const attackBtn = document.getElementById("attackBtn");
+    attackBtn.addEventListener("pointerdown", (e) => { e.preventDefault(); audio.ensure(); if (!input.attack) input.attackJustPressed = true; input.attack = true; attackBtn.classList.add("pressed"); });
+    const endAttack = (e) => { e.preventDefault(); input.attack = false; attackBtn.classList.remove("pressed"); };
+    attackBtn.addEventListener("pointerup", endAttack); attackBtn.addEventListener("pointercancel", endAttack); attackBtn.addEventListener("pointerleave", endAttack);
+
+    const jumpBtn = document.getElementById("jumpBtn");
+    jumpBtn.addEventListener("pointerdown", (e) => { e.preventDefault(); audio.ensure(); input.jumpJustPressed = true; jumpBtn.classList.add("pressed"); });
+    const endJump = () => jumpBtn.classList.remove("pressed");
+    jumpBtn.addEventListener("pointerup", endJump); jumpBtn.addEventListener("pointercancel", endJump); jumpBtn.addEventListener("pointerleave", endJump);
+
+    // Sound / Touch / Magic Pot buttons
+    const soundToggleBtn = document.getElementById("soundToggleBtn");
+    function toggleSoundUI() {
+      const muted = audio.toggleMute();
+      soundToggleBtn.textContent = muted ? "🔇 ปิด" : "🔊 เปิด";
+      soundToggleBtn.classList.toggle("muted", muted);
+    }
+    soundToggleBtn.addEventListener("click", () => { audio.ensure(); toggleSoundUI(); });
+
+    const touchControlsEl = document.getElementById("touchControls");
+    document.getElementById("touchToggleBtn").addEventListener("click", () => touchControlsEl.classList.toggle("active"));
+
+    const magicPotBtn = document.getElementById("magicPotBtn");
+    const potCountBadge = document.getElementById("potCountBadge");
+    magicPotBtn.addEventListener("click", () => activateMagicPot());
+
+    /* =========================================================================
+       5. GAME STATE & CORE ENGINE
+       ========================================================================= */
+    const state = {
+      mode: "title", // title | levelselect | playing | gameover | clear | ending
+      levelIndex: 0,
+      level: LEVELS[0],
+      time: 0,
+      camX: 0,
+      score: 0,
+      runScores: { 1: 0, 2: 0, 3: 0 },
+      ghostsPurified: 0,
+      ticketsCollected: 0,
+      gateOpen: false,
+      shake: 0,
+      hitStop: 0,
+      fireballTimer: 1.5,
+      potCharges: 0,
+      potCooldown: 0,
+      potVortexTimer: 0,
+      player: null,
+      cat: null,
+      coins: [],
+      tickets: [],
+      enemies: [],
+      fireballs: [],
+      hazards: [],     // Red target circles, falling verdict docs, shockwaves (Level 3)
+      projectiles: [],
+      particles: [],
+      popups: [],
+      embers: [],
+      boss: null
+    };
+
+    function initEmbers() {
+      state.embers = [];
+      for (let i = 0; i < 36; i++) {
+        state.embers.push({
+          x: Math.random() * W, y: Math.random() * H,
+          vy: 14 + Math.random() * 22, vx: -10 + Math.random() * 20,
+          size: Math.random() < 0.65 ? 1 : 2, alpha: 0.4 + Math.random() * 0.6
+        });
+      }
+    }
+
+    function updateMagicPotHUD() {
+      const unlocked = hasItem("magic_pot");
+      magicPotBtn.classList.toggle("visible", state.mode === "playing" && unlocked);
+      potCountBadge.textContent = state.potCooldown > 0 ? `${Math.ceil(state.potCooldown)}s` : `x${state.potCharges}`;
+      magicPotBtn.disabled = state.potCharges <= 0 || state.potCooldown > 0;
+    }
+
+    function loadLevel(index) {
+      const lv = LEVELS[index] || LEVELS[0];
+      state.levelIndex = index;
+      state.level = lv;
+      state.time = 0;
+      state.camX = 0;
+      state.score = 0;
+      state.ghostsPurified = 0;
+      state.ticketsCollected = 0;
+      state.gateOpen = false;
+      state.shake = 0;
+      state.hitStop = 0;
+      state.fireballTimer = 1.6;
+      state.potCharges = hasItem("magic_pot") ? 2 : 0;
+      state.potCooldown = 0;
+      state.potVortexTimer = 0;
+
+      const hasSandals = hasItem("magic_sandals");
+      state.player = {
+        x: lv.playerStart.x, y: lv.playerStart.y, z: 0, vz: 0,
+        jumpsLeft: hasSandals ? 2 : 1,
+        maxJumps: hasSandals ? 2 : 1,
+        facing: 1, hp: lv.maxHp, maxHp: lv.maxHp,
+        speed: hasSandals ? 142 : 108,
+        invuln: 0, attackCooldown: 0, attackAnim: 0, walkPhase: 0
+      };
+
+      state.cat = {
+        x: lv.playerStart.x - 24, y: lv.playerStart.y + 5,
+        facing: 1, phase: 0,
+        quip: lv.catQuips[0] || "เมี้ยว! วิ่งเร็ว!",
+        quipTimer: 3.0, nextQuipIn: 5.0
+      };
+
+      state.coins = lv.coins.map((c, idx) => ({ ...c, id: idx, taken: false, bob: idx * 0.6 }));
+      state.tickets = lv.tickets.map((t, idx) => ({ ...t, id: idx, taken: false, bob: idx * 1.1 }));
+      state.enemies = lv.enemies.map((e) => ({
+        ...e, startX: e.x, dir: Math.random() < 0.5 ? -1 : 1, bob: Math.random() * 6, flash: 0, alive: true
+      }));
+      state.fireballs = [];
+      state.hazards = [];
+      state.projectiles = [];
+      state.particles = [];
+      state.popups = [];
+
+      state.boss = lv.boss ? {
+        ...lv.boss, maxHp: lv.boss.hp, active: lv.boss.triggerX === 0, alive: true,
+        dir: -1, flash: 0, attackTimer: 1.7, lungeTimer: 0, bob: 0, phaseStep: 0
+      } : null;
+
+      document.getElementById("stageTag").textContent = `LV.${lv.id}`;
+      document.getElementById("topbarTitle").textContent = `ต้นข้าวหลงยมโลก — ด่าน ${lv.id}: ${lv.shortTitle}`;
+      initEmbers();
+      updateMagicPotHUD();
+    }
+
+    function catSay(text, duration = 2.6, withMeow = false) {
+      if (!state.cat) return;
+      state.cat.quip = text;
+      state.cat.quipTimer = duration;
+      if (withMeow) audio.playMeow();
+    }
+
+    function spawnPopup(x, y, text, color = "#ffe85c") {
+      state.popups.push({ x, y, text, color, life: 1.0, maxLife: 1.0 });
+    }
+
+    function spawnParticles(x, y, count, color, speed = 45, kind = "spark") {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = speed * (0.35 + Math.random() * 0.85);
+        state.particles.push({
+          x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - (kind === "lotus" ? 28 : 10),
+          life: kind === "lotus" ? 1.1 : 0.45 + Math.random() * 0.25,
+          maxLife: kind === "lotus" ? 1.1 : 0.65,
+          color, size: kind === "lotus" ? 4 : (Math.random() < 0.5 ? 2 : 3), kind
+        });
+      }
+    }
+
+    function hideAllOverlays() {
+      ["titleOverlay", "levelSelectOverlay", "gameOverOverlay", "clearOverlay", "endingOverlay"]
+        .forEach((id) => document.getElementById(id).classList.add("hidden"));
+    }
+
+    function refreshTitleUnlockedUI() {
+      const save = loadSaveData();
+      const bar = document.getElementById("titleUnlockedBar");
+      bar.innerHTML = "";
+      if (save.unlockedItems.includes("magic_pot")) {
+        bar.innerHTML += `<span class="unlocked-pill">🏺 หม้อลงอาคม</span>`;
+      }
+      if (save.unlockedItems.includes("magic_sandals")) {
+        bar.innerHTML += `<span class="unlocked-pill" style="border-color:#77f2ff;color:#c8fbff;">🩴 รองเท้าแตะช้างดาวลงอาคม</span>`;
+      }
+    }
+
+    function openLevelSelect() {
+      audio.stopBGM();
+      state.mode = "levelselect";
+      hideAllOverlays();
+      const save = loadSaveData();
+      const grid = document.getElementById("levelGrid");
+      grid.innerHTML = "";
+      LEVELS.forEach((lv, idx) => {
+        const unlocked = save.unlockedLevels.includes(lv.id);
+        const best = save.bestScores[lv.id] || 0;
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = `level-card lv${lv.id}`;
+        card.disabled = !unlocked;
+        card.innerHTML = `
+          <div class="lv-num">${unlocked ? `ด่าน ${lv.id}` : `🔒 ด่าน ${lv.id}`}</div>
+          <div class="lv-name">${lv.name}</div>
+          <div class="lv-meta">${unlocked ? (best > 0 ? `สูงสุด: ${best} บุญ` : "พร้อมลุย!") : `ผ่านด่าน ${lv.id - 1} เพื่อปลดล็อก`}</div>
+        `;
+        card.addEventListener("click", () => startLevel(idx));
+        grid.appendChild(card);
+      });
+      document.getElementById("levelSelectOverlay").classList.remove("hidden");
+      updateMagicPotHUD();
+    }
+
+    function startLevel(index) {
+      audio.ensure();
+      loadLevel(index);
+      state.mode = "playing";
+      hideAllOverlays();
+      audio.startBGM(state.level.bgmMood);
+      updateMagicPotHUD();
+      catSay(state.level.catQuips[0] || "ลุยเลย!", 2.8, true);
+    }
+
+    function triggerGameOver() {
+      state.mode = "gameover";
+      audio.stopBGM();
+      audio.playGameOver();
+      updateMagicPotHUD();
+      document.getElementById("goScore").textContent = String(state.score);
+      document.getElementById("goGhosts").textContent = String(state.ghostsPurified);
+      document.getElementById("goTickets").textContent = state.level.requiredTickets > 0
+        ? `${state.ticketsCollected}/${state.level.requiredTickets}` : "BOSS";
+      document.getElementById("gameOverOverlay").classList.remove("hidden");
+    }
+
+    function triggerStageClear() {
+      audio.stopBGM();
+      const lv = state.level;
+      const bonus = state.player.hp * 200;
+      state.score += bonus;
+      state.runScores[lv.id] = Math.max(state.runScores[lv.id] || 0, state.score);
+
+      const nextLv = LEVELS[state.levelIndex + 1];
+      const save = persistSave((d) => {
+        if (lv.unlockReward && !d.unlockedItems.includes(lv.unlockReward.id)) {
+          d.unlockedItems.push(lv.unlockReward.id);
+        }
+        if (nextLv && !d.unlockedLevels.includes(nextLv.id)) {
+          d.unlockedLevels.push(nextLv.id);
+        }
+        if (state.score > (d.bestScores[lv.id] || 0)) {
+          d.bestScores[lv.id] = state.score;
+        }
+      });
+
+      refreshTitleUnlockedUI();
+      updateMagicPotHUD();
+
+      // Grand Ending when clearing Level 3 (last level)
+      if (!nextLv) {
+        state.mode = "ending";
+        audio.playFanfare(true);
+        const s1 = state.runScores[1] || save.bestScores[1] || 0;
+        const s2 = state.runScores[2] || save.bestScores[2] || 0;
+        const s3 = state.score;
+        document.getElementById("endTotalScore").textContent = String(s1 + s2 + s3);
+        document.getElementById("endL12").textContent = `${s1} / ${s2}`;
+        document.getElementById("endL3").textContent = String(s3);
+        document.getElementById("endingOverlay").classList.remove("hidden");
+        renderPreview("endingCatCanvas", SPR_CAT.walk1);
+        return;
+      }
+
+      // Level 1 or Level 2 Clear
+      state.mode = "clear";
+      audio.playFanfare(false);
+      document.getElementById("clearTitle").textContent = `🎉 เคลียร์ด่านที่ ${lv.id} สำเร็จ!`;
+      document.getElementById("clearSub").textContent = `ผ่าน${lv.shortTitle}เรียบร้อย! โบนัสหัวใจ +${bonus} บุญ`;
+      document.getElementById("clearScore").textContent = String(state.score);
+      document.getElementById("clearGhosts").textContent = String(state.ghostsPurified);
+      document.getElementById("clearHp").textContent = `${state.player.hp}/${state.player.maxHp}`;
+
+      const rewardPanel = document.getElementById("rewardPanel");
+      if (lv.unlockReward) {
+        rewardPanel.style.display = "flex";
+        rewardPanel.classList.toggle("sandals", lv.unlockReward.id === "magic_sandals");
+        renderPreview("rewardItemCanvas", ITEM_SPRITES[lv.unlockReward.spriteKey] || SPR_POT);
+        document.getElementById("rewardTitle").textContent = `🔓 ปลดล็อก: ${lv.unlockReward.name}!`;
+        document.getElementById("rewardDesc").textContent = lv.unlockReward.message;
+        document.getElementById("rewardStorageNote").innerHTML = `บันทึกใน localStorage: <code>unlockedItems: ['${lv.unlockReward.id}']</code>`;
+      } else {
+        rewardPanel.style.display = "none";
+      }
+
+      document.getElementById("nextLevelBtn").textContent = `🔥 ไปด่านที่ ${nextLv.id} →`;
+      document.getElementById("clearOverlay").classList.remove("hidden");
+    }
+
+    // Activate Magic Pot (ดูดผีทั้งหน้าจอ!)
+    function activateMagicPot() {
+      if (state.mode !== "playing") return;
+      if (!hasItem("magic_pot") || state.potCharges <= 0 || state.potCooldown > 0) return;
+      state.potCharges--;
+      state.potCooldown = 4.0;
+      state.potVortexTimer = 0.85;
+      state.shake = 7;
+      audio.playMagicPot();
+
+      let sucked = 0;
+      for (const e of state.enemies) {
+        if (!e.alive) continue;
+        if (e.x >= state.camX - 20 && e.x <= state.camX + W + 20) {
+          e.alive = false;
+          sucked++;
+          state.ghostsPurified++;
+          state.score += 100;
+          spawnParticles(e.x, e.y - 10, 8, "#ffe85c", 60);
+          spawnParticles(e.x, e.y - 12, 1, "#ff7ac8", 16, "lotus");
+        }
+      }
+      // Clear fireballs on screen too
+      for (const fb of state.fireballs) {
+        if (fb.alive) {
+          fb.alive = false;
+          sucked++;
+          state.score += 30;
+          spawnParticles(fb.x, fb.y, 6, "#9cf5ff", 48);
+        }
+      }
+      // Hit active boss
+      if (state.boss && state.boss.alive && state.boss.active) {
+        state.boss.hp = Math.max(0, state.boss.hp - 3);
+        state.boss.flash = 0.3;
+        spawnPopup(state.boss.x, state.boss.y - 38, "-3 หม้ออาคม!", "#ffdf4a");
+        if (state.boss.hp <= 0) handleBossDefeated();
+      }
+
+      spawnPopup(state.player.x, state.player.y - 36, `หม้อลงอาคม! ดูด ${sucked} ตัว!`, "#ffe85c");
+      catSay("ว้าว! ดูดเกลี้ยงเลย!", 2.5, true);
+      updateMagicPotHUD();
+    }
+
+    function handleBossDefeated() {
+      const b = state.boss;
+      b.alive = false;
+      state.score += state.level.id === 3 ? 1000 : 500;
+      state.shake = 10;
+      audio.playPurify();
+      spawnPopup(b.x, b.y - 38, state.level.id === 3 ? "+1000 บุญ!!" : "+500 บุญ!!", "#ffe866");
+      spawnParticles(b.x, b.y - 18, 28, "#ffea70", 95);
+      spawnParticles(b.x, b.y - 20, 5, "#ff7ac8", 24, "lotus");
+      if (state.level.id === 3) {
+        catSay("ชนะพญายมไอทีแล้ว!!", 3.2, true);
+        setTimeout(() => { if (state.mode === "playing") triggerStageClear(); }, 950);
+      } else {
+        catSay("ชนะแล้ว! เข้าประตูเลย!", 3.2, true);
+        checkGateOpen();
+      }
+    }
+
+    function damagePlayer(amount, pushDir = -1) {
+      const p = state.player;
+      if (p.invuln > 0 || state.mode !== "playing") return;
+      p.hp = Math.max(0, p.hp - amount);
+      p.invuln = 1.25;
+      p.x = Math.max(20, p.x + pushDir * 14);
+      state.shake = 6;
+      state.hitStop = 0.055;
+      audio.playHit();
+      spawnPopup(p.x, p.y - 26 - p.z, "-1 ♥", "#ff4a3d");
+      spawnParticles(p.x, p.y - 8 - p.z, 10, "#ff5e2b", 60);
+      catSay("เมี้ยว! เจ็บมั้ย!", 2.0, true);
+      if (p.hp <= 0) triggerGameOver();
+    }
+
+    function fireHolyWater() {
+      const p = state.player;
+      if (p.attackCooldown > 0) return;
+      p.attackCooldown = 0.23;
+      p.attackAnim = 0.2;
+      audio.playSplash();
+      [-0.2, 0, 0.2].forEach((ang, idx) => {
+        state.projectiles.push({
+          x: p.x + p.facing * 12,
+          y: p.y - 10 - p.z * 0.8 + (idx - 1) * 3,
+          vx: Math.cos(ang) * 225 * p.facing,
+          vy: Math.sin(ang) * 225 * 0.42,
+          life: 0.48, hit: false
+        });
+      });
+      spawnParticles(p.x + p.facing * 12, p.y - 10 - p.z * 0.8, 5, "#9cf5ff", 45);
+    }
+
+    function checkGateOpen() {
+      if (state.gateOpen || state.level.id === 3) return;
+      const bossDead = !state.boss || !state.boss.alive;
+      if (bossDead && state.ticketsCollected >= state.level.requiredTickets) {
+        state.gateOpen = true;
+        audio.playGateOpen();
+        spawnPopup(state.level.gateX - 24, state.level.laneTop - 22, "ประตูเปิดแล้ว!", "#ffe85c");
+      }
+    }
+
+    function update(dt) {
+      state.time += dt;
+      for (const em of state.embers) {
+        em.y -= em.vy * dt;
+        em.x += em.vx * dt + Math.sin(state.time * 2 + em.y * 0.05) * 6 * dt;
+        if (em.y < -4) { em.y = H + 4; em.x = Math.random() * W; }
+        if (em.x < 0) em.x += W;
+        if (em.x > W) em.x -= W;
+      }
+
+      if (state.mode !== "playing") {
+        input.attackJustPressed = false;
+        input.jumpJustPressed = false;
+        return;
+      }
+      if (state.hitStop > 0) { state.hitStop -= dt; return; }
+
+      const lv = state.level, p = state.player, cat = state.cat;
+      if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 24);
+      if (state.potVortexTimer > 0) state.potVortexTimer -= dt;
+      if (state.potCooldown > 0) {
+        state.potCooldown = Math.max(0, state.potCooldown - dt);
+        updateMagicPotHUD();
+      }
+      if (p.invuln > 0) p.invuln -= dt;
+      if (p.attackCooldown > 0) p.attackCooldown -= dt;
+      if (p.attackAnim > 0) p.attackAnim -= dt;
+
+      // Player Movement
+      let mx = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+      let my = (input.down ? 1 : 0) - (input.up ? 1 : 0);
+      if (mx !== 0 && my !== 0) { const inv = 1 / Math.SQRT2; mx *= inv; my *= inv; }
+      if (mx !== 0) p.facing = mx > 0 ? 1 : -1;
+
+      const maxX = (state.gateOpen || lv.id === 3) ? lv.worldWidth - 28 : lv.gateX - 18;
+      p.x = Math.max(20, Math.min(maxX, p.x + mx * p.speed * dt));
+      p.y = Math.max(lv.laneTop, Math.min(lv.laneBottom, p.y + my * (p.speed * 0.78) * dt));
+
+      // Jump & Double Jump (powered by magic_sandals!)
+      if (input.jumpJustPressed && p.jumpsLeft > 0) {
+        const isDouble = p.z > 2;
+        p.vz = isDouble ? 195 : 215;
+        p.jumpsLeft--;
+        audio.playJump(isDouble);
+        if (isDouble) spawnParticles(p.x, p.y - p.z, 8, "#6df2ff", 48);
+      }
+      input.jumpJustPressed = false;
+
+      if (p.z > 0 || p.vz > 0) {
+        p.z += p.vz * dt;
+        p.vz -= 560 * dt;
+        if (p.z <= 0) {
+          p.z = 0; p.vz = 0; p.jumpsLeft = p.maxJumps;
+        }
+      }
+
+      if (mx !== 0 || my !== 0) {
+        p.walkPhase += dt * (hasItem("magic_sandals") ? 14 : 11);
+        if (hasItem("magic_sandals") && Math.random() < dt * 10) {
+          state.particles.push({ x: p.x - p.facing * 4, y: p.y + 1, vx: -p.facing * 16, vy: -6, life: 0.28, maxLife: 0.28, color: "#6df2ff", size: 2, kind: "dust" });
+        }
+      }
+
+      // Attack
+      if (input.attackJustPressed || (input.attack && p.attackCooldown <= 0)) fireHolyWater();
+      input.attackJustPressed = false;
+
+      // Camera
+      const targetCam = lv.worldWidth <= W ? 0 : Math.max(0, Math.min(lv.worldWidth - W, p.x - W * 0.36));
+      state.camX += (targetCam - state.camX) * Math.min(1, dt * 6.5);
+
+      // Cat follow
+      const dxC = (p.x - p.facing * 24) - cat.x;
+      const dyC = (p.y + 5) - cat.y;
+      cat.x += dxC * Math.min(1, dt * 4.8);
+      cat.y += dyC * Math.min(1, dt * 4.8);
+      if (Math.abs(dxC) > 1.5) cat.facing = dxC > 0 ? 1 : -1;
+      if (Math.hypot(dxC, dyC) > 3) cat.phase += dt * 12;
+      if (cat.quipTimer > 0) cat.quipTimer -= dt;
+      else {
+        cat.nextQuipIn -= dt;
+        if (cat.nextQuipIn <= 0) {
+          catSay(lv.catQuips[Math.floor(Math.random() * lv.catQuips.length)], 2.4, Math.random() < 0.45);
+          cat.nextQuipIn = 5.2 + Math.random() * 3.0;
+        }
+      }
+
+      // Coins
+      for (const c of state.coins) {
+        if (c.taken) continue;
+        c.bob += dt * 4.5;
+        if (Math.hypot(p.x - c.x, p.y - c.y) < 18 && p.z < 26) {
+          c.taken = true; state.score += c.value; audio.playCoin();
+          spawnPopup(c.x, c.y - 16, `+${c.value} บุญ`, "#ffe85c");
+          spawnParticles(c.x, c.y - 6, 6, "#ffea70", 40);
+        }
+      }
+
+      // Tickets
+      for (const t of state.tickets) {
+        if (t.taken) continue;
+        t.bob += dt * 3.8;
+        if (Math.hypot(p.x - t.x, p.y - t.y) < 20) {
+          t.taken = true; state.ticketsCollected++; state.score += 150; audio.playTicket();
+          spawnPopup(t.x, t.y - 20, `บัตรคิว ${t.label}!`, "#9cf5ff");
+          spawnParticles(t.x, t.y - 8, 12, "#ffe866", 55);
+          if (state.ticketsCollected >= lv.requiredTickets) catSay("ครบแล้ว! ไปปราบบอสเลย!", 2.8, true);
+        }
+      }
+
+      // Projectiles
+      for (const pr of state.projectiles) {
+        if (pr.hit) continue;
+        pr.x += pr.vx * dt; pr.y += pr.vy * dt; pr.life -= dt;
+
+        for (const e of state.enemies) {
+          if (!e.alive) continue;
+          if (Math.abs(pr.x - e.x) < 14 && Math.abs(pr.y - (e.y - 10)) < 18) {
+            pr.hit = true; e.hp--; e.flash = 0.14;
+            if (e.hp <= 0) {
+              e.alive = false; state.ghostsPurified++; state.score += e.type === "pan_ghost" ? 150 : 100;
+              audio.playPurify();
+              spawnPopup(e.x, e.y - 24, `+${e.type === "pan_ghost" ? 150 : 100} บุญ`, "#ffe875");
+              spawnParticles(e.x, e.y - 12, 10, "#ffea70", 52);
+              spawnParticles(e.x, e.y - 14, 1, "#ff7ac8", 12, "lotus");
+            }
+            break;
+          }
+        }
+
+        if (!pr.hit && state.boss && state.boss.alive && state.boss.active) {
+          const b = state.boss;
+          if (Math.abs(pr.x - b.x) < 22 && Math.abs(pr.y - (b.y - 16)) < 28) {
+            pr.hit = true; b.hp--; b.flash = 0.12; state.score += 50; state.shake = 2;
+            audio.playBossHit(); spawnParticles(pr.x, pr.y, 6, "#ffe866", 48);
+            if (b.hp <= 0) handleBossDefeated();
+          }
+        }
+
+        if (!pr.hit) {
+          for (const fb of state.fireballs) {
+            if (!fb.alive) continue;
+            if (Math.hypot(pr.x - fb.x, pr.y - fb.y) < 13) {
+              fb.alive = false; pr.hit = true; state.score += 30;
+              spawnPopup(fb.x, fb.y - 14, "ฉ่า! +30", "#9cf5ff");
+              spawnParticles(fb.x, fb.y, 7, "#d9f6ff", 40);
+              break;
+            }
+          }
+        }
+      }
+      state.projectiles = state.projectiles.filter((pr) => !pr.hit && pr.life > 0);
+
+      // Fireball Spawner (Levels 1 & 2)
+      if (lv.fireballSpawners && lv.fireballSpawners.length > 0) {
+        const sp = lv.fireballSpawners[0];
+        if (p.x >= sp.triggerX && p.x <= sp.stopX) {
+          state.fireballTimer -= dt;
+          if (state.fireballTimer <= 0) {
+            state.fireballTimer = sp.interval * (0.78 + Math.random() * 0.45);
+            const laneY = sp.lanes[Math.floor(Math.random() * sp.lanes.length)];
+            state.fireballs.push({ x: state.camX + W + 24, y: laneY, vx: -sp.speed, warn: 0.72, alive: true, spin: 0 });
+          }
+        }
+      }
+
+      for (const fb of state.fireballs) {
+        if (!fb.alive) continue;
+        if (fb.warn > 0) { fb.warn -= dt; continue; }
+        fb.x += fb.vx * dt; fb.spin += dt * 14;
+        if (Math.hypot(p.x - fb.x, p.y - fb.y) < 14 && p.z < 14) {
+          fb.alive = false; damagePlayer(1, -1);
+        }
+        if (fb.x < state.camX - 40) fb.alive = false;
+      }
+      state.fireballs = state.fireballs.filter((fb) => fb.alive);
+
+      // Enemies
+      for (const e of state.enemies) {
+        if (!e.alive) continue;
+        e.bob += dt * 4.5;
+        if (e.flash > 0) e.flash -= dt;
+        // pan_ghost charges faster when player approaches
+        const dist = Math.abs(p.x - e.x);
+        const speedMul = (e.type === "pan_ghost" && dist < 130) ? 1.45 : 1;
+        e.x += e.dir * e.speed * speedMul * dt;
+        if (e.x > e.startX + e.patrol) e.dir = -1;
+        if (e.x < e.startX - e.patrol) e.dir = 1;
+
+        if (Math.abs(p.x - e.x) < 14 && Math.abs(p.y - e.y) < 13 && p.z < 16) {
+          damagePlayer(1, p.x < e.x ? -1 : 1);
+        }
+      }
+
+      // Level 3 Hazards: Red warning circles, falling verdict documents, shockwaves
+      for (const hz of state.hazards) {
+        hz.timer -= dt;
+        if (hz.kind === "red_circle") {
+          if (hz.timer <= 0 && !hz.erupted) {
+            hz.erupted = true; hz.eruptLife = 0.35; state.shake = 4;
+            audio.noise(0.18, 0.2, 0, 320);
+            spawnParticles(hz.x, hz.y, 12, "#ff6024", 65);
+          }
+          if (hz.erupted) {
+            hz.eruptLife -= dt;
+            if (Math.hypot(p.x - hz.x, p.y - hz.y) < hz.r && p.z < 24) damagePlayer(1, -1);
+          }
+        } else if (hz.kind === "doc") {
+          hz.yFall += 95 * dt;
+          if (hz.yFall >= hz.y) {
+            hz.done = true;
+            spawnParticles(hz.x, hz.y, 6, "#8df4ff", 40);
+            if (Math.hypot(p.x - hz.x, p.y - hz.y) < 18 && p.z < 18) damagePlayer(1, -1);
+          }
+        } else if (hz.kind === "shockwave") {
+          hz.r += 165 * dt;
+          const dist = Math.hypot(p.x - hz.x, (p.y - hz.y) * 1.45);
+          if (Math.abs(dist - hz.r) < 9 && p.z < 13) damagePlayer(1, p.x < hz.x ? -1 : 1);
+          if (hz.r > 360) hz.done = true;
+        }
+      }
+      state.hazards = state.hazards.filter((h) => !h.done && (!h.erupted || h.eruptLife > 0));
+
+      // Boss AI
+      if (state.boss && state.boss.alive) {
+        const b = state.boss;
+        b.bob += dt * 4.5;
+        if (b.flash > 0) b.flash -= dt;
+        if (!b.active && p.x >= b.triggerX) {
+          b.active = true;
+          catSay(b.kind === "it_yama" ? "บอสใหญ่มาแล้ว!" : "ระวังยามบอส!", 2.5, true);
+        }
+        if (b.active) {
+          const dy = p.y - b.y;
+          b.y = Math.max(lv.laneTop, Math.min(lv.laneBottom, b.y + Math.sign(dy) * Math.min(Math.abs(dy), b.speed * 0.65 * dt)));
+
+          if (b.kind === "it_yama") {
+            // Level 3 Final Boss Pattern
+            b.attackTimer -= dt;
+            if (b.attackTimer <= 0) {
+              b.phaseStep = (b.phaseStep + 1) % 3;
+              b.attackTimer = 1.95;
+              audio.playAlert();
+              if (b.phaseStep === 0) {
+                // Red target circles under player + random spot
+                state.hazards.push({ kind: "red_circle", x: p.x, y: p.y, r: 24, timer: 0.9, erupted: false, eruptLife: 0 });
+                state.hazards.push({ kind: "red_circle", x: 140 + Math.random() * 240, y: 158 + Math.random() * 72, r: 22, timer: 0.95, erupted: false, eruptLife: 0 });
+              } else if (b.phaseStep === 1) {
+                // Falling verdict documents
+                for (let k = 0; k < 3; k++) {
+                  const tx = 100 + Math.random() * 280;
+                  const ty = 158 + Math.random() * 74;
+                  state.hazards.push({ kind: "doc", x: tx, y: ty, yFall: ty - 115, timer: 1.5, label: k === 0 ? "คำสั่ง" : (k === 1 ? "404" : "ปรับ!") });
+                }
+              } else {
+                // Expanding floor shockwave (Jump / Double Jump!)
+                state.hazards.push({ kind: "shockwave", x: b.x, y: b.y, r: 16, timer: 3 });
+                catSay("โดด 2 จังหวะหลบคลื่นเร็ว!", 1.8, false);
+              }
+            }
+          } else {
+            // Level 1 & 2 Guard Bosses
+            const targetBX = Math.max(lv.gateX - 165, Math.min(lv.gateX - 42, p.x + 88));
+            b.x += Math.sign(targetBX - b.x) * Math.min(Math.abs(targetBX - b.x), b.speed * 0.5 * dt);
+            b.attackTimer -= dt;
+            if (b.attackTimer <= 0) {
+              b.attackTimer = b.kind === "bridge_boss" ? 1.85 : 2.15;
+              b.lungeTimer = 0.32;
+              state.fireballs.push({ x: b.x - 16, y: b.y, vx: -152, warn: 0, alive: true, spin: 0 });
+              audio.tone(180, 0.14, "sawtooth", 0.13, 75);
+            }
+            if (b.lungeTimer > 0) b.lungeTimer -= dt;
+          }
+
+          if (Math.abs(p.x - b.x) < 20 && Math.abs(p.y - b.y) < 18 && p.z < 18) damagePlayer(1, -1);
+        }
+      }
+
+      checkGateOpen();
+      if (state.gateOpen && p.x >= lv.gateX - 16) triggerStageClear();
+
+      // Particles & Popups
+      for (const pt of state.particles) {
+        pt.x += pt.vx * dt; pt.y += pt.vy * dt;
+        if (pt.kind === "spark") pt.vy += 120 * dt;
+        pt.life -= dt;
+      }
+      state.particles = state.particles.filter((pt) => pt.life > 0);
+      for (const pop of state.popups) { pop.y -= 24 * dt; pop.life -= dt; }
+      state.popups = state.popups.filter((pop) => pop.life > 0);
+    }
+
+    /* =========================================================================
+       6. RENDERER (3 Distinct Stage Backgrounds!)
+       ========================================================================= */
+    function drawBackground() {
+      const lv = state.level, th = lv.theme, cx = Math.floor(state.camX);
+
+      // Sky gradient
+      const grad = ctx.createLinearGradient(0, 0, 0, lv.laneTop);
+      grad.addColorStop(0, th.skyTop); grad.addColorStop(0.55, th.skyMid); grad.addColorStop(1, th.skyBottom);
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, W, lv.laneTop);
+
+      if (lv.bgType === "cyber_court") {
+        // Level 3: Purple-Gold Underworld Court with giant Hologram monitors!
+        for (let i = 0; i < 4; i++) {
+          const sx = 28 + i * 114;
+          // Giant server/pillar
+          ctx.fillStyle = "#1b0b30"; ctx.fillRect(sx - 6, 26, 78, 108);
+          ctx.strokeStyle = "#d6a42b"; ctx.lineWidth = 1.5; ctx.strokeRect(sx - 6, 26, 78, 108);
+          // Hologram screen
+          ctx.fillStyle = "rgba(35, 195, 255, 0.2)"; ctx.fillRect(sx + 2, 38, 62, 46);
+          ctx.strokeStyle = "#59f3ff"; ctx.lineWidth = 1; ctx.strokeRect(sx + 2, 38, 62, 46);
+          ctx.fillStyle = "#7cf6ff";
+          for (let r = 0; r < 4; r++) {
+            const bw = 18 + Math.sin(state.time * 4 + i + r) * 14 + 14;
+            ctx.fillRect(sx + 7, 45 + r * 9, bw, 3);
+          }
+          ctx.fillStyle = "#ffd84d";
+          ctx.font = "bold 7px monospace"; ctx.textAlign = "center";
+          ctx.fillText(i === 1 || i === 2 ? "YAMA.OS" : "CASE#99", sx + 33, 98);
+        }
+      } else {
+        // Hell Moon / Sun
+        const sunX = W * 0.72 - cx * 0.04;
+        ctx.fillStyle = "rgba(255, 195, 50, 0.22)"; ctx.beginPath(); ctx.arc(sunX, 58, 42, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ff9d1a"; ctx.beginPath(); ctx.arc(sunX, 58, 28, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ffdd55"; ctx.beginPath(); ctx.arc(sunX, 58, 20, 0, Math.PI * 2); ctx.fill();
+
+        // Mountains
+        ctx.fillStyle = th.mountainFar;
+        for (let i = -1; i < 8; i++) {
+          const px = i * 96 - ((cx * 0.16) % 96);
+          ctx.beginPath(); ctx.moveTo(px, 132); ctx.lineTo(px + 28, 72); ctx.lineTo(px + 54, 102); ctx.lineTo(px + 78, 56); ctx.lineTo(px + 96, 132); ctx.closePath(); ctx.fill();
+        }
+        if (lv.bgType === "lava_bridge") {
+          // Boiling Copper Cauldrons in background (ลานกระทะทองแดง)
+          for (let i = -1; i < 7; i++) {
+            const px = i * 92 - ((cx * 0.35) % 92) + 28;
+            ctx.fillStyle = "#b86b14"; ctx.beginPath(); ctx.ellipse(px, 122, 22, 10, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#ff9d1a"; ctx.fillRect(px - 18, 114, 36, 5);
+            ctx.fillStyle = "#fff280"; ctx.fillRect(px - 10 + Math.sin(state.time * 5 + i) * 4, 108, 6, 4);
+          }
+        } else {
+          // Thai Spire Silhouettes
+          ctx.fillStyle = th.mountainMid;
+          for (let i = -1; i < 9; i++) {
+            const px = i * 84 - ((cx * 0.3) % 84);
+            ctx.fillRect(px + 30, 88, 16, 44);
+            ctx.beginPath(); ctx.moveTo(px + 26, 88); ctx.lineTo(px + 38, 62); ctx.lineTo(px + 50, 88); ctx.fill();
+            ctx.fillRect(px + 36, 52, 4, 12);
+          }
+        }
+      }
+
+      // Upper border strip
+      const topLavaY = lv.laneTop - 16;
+      ctx.fillStyle = th.lavaDeep; ctx.fillRect(0, topLavaY, W, 12);
+      ctx.fillStyle = th.lavaBright;
+      for (let i = -1; i < 20; i++) {
+        const lx = i * 32 - ((cx + state.time * 24) % 32);
+        ctx.fillRect(Math.floor(lx), topLavaY + 3 + Math.floor(Math.sin(state.time * 4 + i) * 1.5), 18, 3);
+      }
+
+      // Road / Bridge / Marble Court Floor
+      ctx.fillStyle = th.roadBorder; ctx.fillRect(0, lv.laneTop - 5, W, 5);
+      ctx.fillStyle = th.roadBase; ctx.fillRect(0, lv.laneTop, W, lv.laneBottom - lv.laneTop + 8);
+      const tileW = 32, startTile = Math.floor(cx / tileW) - 1;
+      for (let tx = startTile; tx < startTile + 18; tx++) {
+        const sx = tx * tileW - cx;
+        for (let row = 0; row < 4; row++) {
+          const sy = lv.laneTop + row * 26;
+          if ((tx + row) % 2 === 0) {
+            ctx.fillStyle = th.roadAlt;
+            ctx.fillRect(sx + 1, sy + 1, tileW - 2, 24);
+          }
+          ctx.fillStyle = lv.bgType === "cyber_court" ? "rgba(89,243,255,0.14)" : "rgba(0,0,0,0.22)";
+          ctx.fillRect(sx, sy + 25, tileW, 1);
+        }
+      }
+
+      // Queue posts (L1) or Bridge railings (L2)
+      if (lv.bgType !== "cyber_court") {
+        const postStep = 64, sp = Math.floor(cx / postStep) - 1;
+        for (let i = sp; i < sp + 10; i++) {
+          const px = i * postStep - cx;
+          if (px < -40 || px > W + 40) continue;
+          ctx.strokeStyle = lv.bgType === "lava_bridge" ? "#d97a26" : "#f2b824";
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(px + 3, lv.laneTop - 11);
+          ctx.quadraticCurveTo(px + 35, lv.laneTop - 4, px + 67, lv.laneTop - 11); ctx.stroke();
+          ctx.fillStyle = "#5c140a"; ctx.fillRect(px, lv.laneTop - 16, 6, 16);
+          ctx.fillStyle = "#ffd000"; ctx.fillRect(px - 1, lv.laneTop - 18, 8, 4);
+        }
+      }
+
+      // Signposts
+      for (const s of lv.signs) {
+        const sx = Math.floor(s.x - cx);
+        if (sx < -60 || sx > W + 60) continue;
+        ctx.fillStyle = "#4d1a0c"; ctx.fillRect(sx - 2, lv.laneTop - 38, 4, 34);
+        ctx.fillStyle = lv.bgType === "cyber_court" ? "#3b1566" : "#b82414";
+        ctx.fillRect(sx - 28, lv.laneTop - 44, 56, 15);
+        ctx.strokeStyle = lv.bgType === "cyber_court" ? "#59f3ff" : "#ffd000";
+        ctx.lineWidth = 1; ctx.strokeRect(sx - 28, lv.laneTop - 44, 56, 15);
+        ctx.fillStyle = "#fff1a8"; ctx.font = "bold 8px Prompt, sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(s.text, sx, lv.laneTop - 34);
+      }
+
+      // Lower lava / cyber trim
+      const botY = lv.laneBottom + 8;
+      ctx.fillStyle = th.roadBorder; ctx.fillRect(0, botY - 3, W, 4);
+      ctx.fillStyle = th.lavaDeep; ctx.fillRect(0, botY + 1, W, H - botY);
+      ctx.fillStyle = th.lavaBright;
+      for (let i = -1; i < 20; i++) {
+        const lx = i * 32 - ((cx + state.time * 28) % 32);
+        ctx.fillRect(Math.floor(lx), botY + 6 + Math.floor(Math.cos(state.time * 5 + i) * 2), 20, 4);
+      }
+
+      // Embers
+      for (const em of state.embers) {
+        ctx.fillStyle = lv.bgType === "cyber_court" ? `rgba(100,245,255,${em.alpha})` : `rgba(255,220,90,${em.alpha})`;
+        ctx.fillRect(Math.floor(em.x), Math.floor(em.y), em.size, em.size);
+      }
+
+      // Magic Pot Vortex Flash
+      if (state.potVortexTimer > 0) {
+        const a = Math.min(0.45, state.potVortexTimer * 0.6);
+        ctx.fillStyle = `rgba(255, 220, 60, ${a})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+    }
+
+    function drawHellGate() {
+      if (state.level.id === 3) return;
+      const gx = Math.floor(state.level.gateX - state.camX);
+      if (gx < -80 || gx > W + 100) return;
+      const gy = state.level.laneTop - 48;
+      const gh = (state.level.laneBottom - state.level.laneTop) + 56;
+      ctx.fillStyle = "#4d0b08"; ctx.fillRect(gx - 8, gy, 16, gh); ctx.fillRect(gx + 36, gy, 16, gh);
+      ctx.fillStyle = "#b81d12";
+      ctx.beginPath(); ctx.moveTo(gx - 22, gy + 16); ctx.lineTo(gx + 22, gy - 26); ctx.lineTo(gx + 66, gy + 16); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#ffd83b"; ctx.lineWidth = 2; ctx.stroke();
+      if (state.gateOpen) {
+        ctx.fillStyle = `rgba(255, 232, 95, ${0.7 + Math.sin(state.time * 8) * 0.3})`;
+        ctx.fillRect(gx + 8, gy + 20, 28, gh - 24);
+        ctx.fillStyle = "#fff"; ctx.font = "bold 9px Prompt, sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("ทางออก!", gx + 22, gy + 10);
+      } else {
+        ctx.fillStyle = "#210505"; ctx.fillRect(gx + 8, gy + 20, 28, gh - 24);
+        ctx.fillStyle = "#8a1610"; for (let b = 0; b < 4; b++) ctx.fillRect(gx + 11 + b * 7, gy + 20, 3, gh - 24);
+        ctx.fillStyle = "#ffdf6b"; ctx.font = "bold 8px Prompt, sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(state.level.id === 2 ? "ปลายสะพาน" : "ประตูยมโลก", gx + 22, gy + 10);
+      }
+    }
+
+    function drawShadow(x, y, rx = 10, ry = 3.5) {
+      ctx.fillStyle = "rgba(0,0,0,0.38)";
+      ctx.beginPath(); ctx.ellipse(Math.floor(x), Math.floor(y), rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+    }
+
+    function drawSpeechBubble(x, y, text) {
+      ctx.font = "bold 9px Prompt, sans-serif";
+      const bw = Math.max(46, ctx.measureText(text).width + 12), bh = 16;
+      const bx = Math.floor(Math.max(6, Math.min(W - bw - 6, x - bw / 2)));
+      const by = Math.floor(y - bh - 6);
+      ctx.fillStyle = "#fff8e0"; ctx.fillRect(bx, by, bw, bh);
+      ctx.strokeStyle = "#2b0d09"; ctx.lineWidth = 1.5; ctx.strokeRect(bx, by, bw, bh);
+      ctx.fillStyle = "#fff8e0"; ctx.fillRect(Math.floor(x - 2), by + bh - 1, 4, 4);
+      ctx.fillStyle = "#2b0d09"; ctx.textAlign = "center"; ctx.fillText(text, bx + bw / 2, by + 11);
+    }
+
+    function drawHazards() {
+      const cx = Math.floor(state.camX);
+      for (const hz of state.hazards) {
+        const sx = Math.floor(hz.x - cx);
+        if (hz.kind === "red_circle") {
+          if (!hz.erupted) {
+            ctx.strokeStyle = Math.floor(state.time * 16) % 2 === 0 ? "#ff2a2a" : "#ffe03b";
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.ellipse(sx, hz.y, hz.r, hz.r * 0.45, 0, 0, Math.PI * 2); ctx.stroke();
+            ctx.fillStyle = "rgba(255,40,30,0.22)"; ctx.fill();
+          } else {
+            ctx.fillStyle = "rgba(255,80,10,0.85)"; ctx.fillRect(sx - 12, hz.y - 90, 24, 92);
+            ctx.fillStyle = "#ffe866"; ctx.fillRect(sx - 6, hz.y - 84, 12, 86);
+          }
+        } else if (hz.kind === "doc") {
+          // Shadow on floor
+          drawShadow(sx, hz.y, 10, 4);
+          // Falling verdict paper
+          ctx.fillStyle = "#fff9e0"; ctx.fillRect(sx - 9, hz.yFall - 12, 18, 22);
+          ctx.strokeStyle = "#d92b1b"; ctx.lineWidth = 1; ctx.strokeRect(sx - 9, hz.yFall - 12, 18, 22);
+          ctx.fillStyle = "#c91c12"; ctx.font = "bold 6px Prompt, sans-serif"; ctx.textAlign = "center";
+          ctx.fillText(hz.label, sx, hz.yFall + 1);
+        } else if (hz.kind === "shockwave") {
+          ctx.strokeStyle = "#59f3ff"; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.ellipse(sx, hz.y, hz.r, hz.r * 0.36, 0, 0, Math.PI * 2); ctx.stroke();
+        }
+      }
+    }
+
+    function drawEntities() {
+      const cx = Math.floor(state.camX);
+      const list = [];
+
+      // Coins
+      for (const c of state.coins) {
+        if (c.taken) continue;
+        list.push({ y: c.y, draw: () => {
+          const sx = Math.floor(c.x - cx), sy = Math.floor(c.y - 8 + Math.sin(c.bob) * 3);
+          if (sx < -20 || sx > W + 20) return;
+          drawShadow(sx, c.y, 5, 2);
+          const cw = Math.max(3, Math.floor(9 * (0.4 + Math.abs(Math.cos(c.bob * 0.9)) * 0.6)));
+          ctx.fillStyle = "#ffbd0a"; ctx.fillRect(sx - cw / 2, sy - 5, cw, 10);
+          ctx.fillStyle = "#fff5a6"; ctx.fillRect(sx - cw / 4, sy - 3, Math.max(1, cw / 2), 6);
+        }});
+      }
+
+      // Tickets
+      for (const t of state.tickets) {
+        if (t.taken) continue;
+        list.push({ y: t.y, draw: () => {
+          const sx = Math.floor(t.x - cx), sy = Math.floor(t.y - 12 + Math.sin(t.bob) * 4);
+          if (sx < -30 || sx > W + 30) return;
+          drawShadow(sx, t.y, 8, 2.5);
+          ctx.fillStyle = "rgba(255,230,80,0.35)"; ctx.fillRect(sx - 10, sy - 9, 20, 16);
+          ctx.fillStyle = "#fff6cf"; ctx.fillRect(sx - 8, sy - 7, 16, 12);
+          ctx.strokeStyle = "#d92b1b"; ctx.lineWidth = 1; ctx.strokeRect(sx - 8, sy - 7, 16, 12);
+          ctx.fillStyle = "#c91c12"; ctx.font = "bold 6px monospace"; ctx.textAlign = "center";
+          ctx.fillText(t.label, sx, sy + 1);
+        }});
+      }
+
+      // Enemies
+      for (const e of state.enemies) {
+        if (!e.alive) continue;
+        list.push({ y: e.y, draw: () => {
+          const sx = Math.floor(e.x - cx);
+          const sy = Math.floor(e.y - 22 + Math.sin(e.bob) * (e.type === "wisp" ? 5 : 3));
+          if (sx < -30 || sx > W + 30) return;
+          drawShadow(sx, e.y, 8, 3);
+          ctx.save(); ctx.translate(sx, sy); if (e.dir < 0) ctx.scale(-1, 1);
+          if (e.flash > 0) ctx.filter = "brightness(2.2)";
+          if (e.type === "pan_ghost") ctx.drawImage(SPR_PAN_GHOST, -12, 0);
+          else if (e.type === "wisp") {
+            ctx.fillStyle = "#ff4500"; ctx.beginPath(); ctx.arc(0, 11, 8, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#ffe033"; ctx.beginPath(); ctx.arc(0, 10, 5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#fff"; ctx.fillRect(-3, 8, 2, 2); ctx.fillRect(1, 8, 2, 2);
+          } else ctx.drawImage(SPR_GHOST[e.variant % 2], -12, 0);
+          ctx.restore();
+          ctx.fillStyle = "rgba(0,0,0,0.55)"; ctx.fillRect(sx - 11, sy - 7, 22, 7);
+          ctx.fillStyle = "#ffe58a"; ctx.font = "bold 6px monospace"; ctx.textAlign = "center";
+          ctx.fillText(e.queueNo, sx, sy - 1);
+        }});
+      }
+
+      // Boss
+      if (state.boss && state.boss.alive) {
+        const b = state.boss;
+        list.push({ y: b.y, draw: () => {
+          const sx = Math.floor(b.x - cx), sy = Math.floor(b.y - 46 + Math.sin(b.bob) * 2.5);
+          if (sx < -50 || sx > W + 60) return;
+          drawShadow(sx, b.y + 1, 17, 5);
+          ctx.save(); ctx.translate(sx - (b.lungeTimer > 0 ? 8 : 0), sy);
+          if (b.flash > 0) ctx.filter = "brightness(2.4)";
+          const spr = b.kind === "it_yama" ? SPR_BOSS_IT : (b.kind === "bridge_boss" ? SPR_BOSS_BRIDGE : SPR_BOSS_GUARD);
+          ctx.drawImage(spr, -25, 0, 50, 50);
+          ctx.restore();
+        }});
+      }
+
+      // Fireballs
+      for (const fb of state.fireballs) {
+        if (!fb.alive) continue;
+        if (fb.warn > 0) {
+          if (Math.floor(state.time * 16) % 2 === 0) {
+            ctx.fillStyle = "#ffdd33"; ctx.font = "bold 12px Prompt, sans-serif"; ctx.textAlign = "right";
+            ctx.fillText("⚠ ◄", W - 8, fb.y + 2);
+          }
+          continue;
+        }
+        list.push({ y: fb.y, draw: () => {
+          const sx = Math.floor(fb.x - cx), sy = Math.floor(fb.y - 6);
+          drawShadow(sx, fb.y + 2, 7, 2.5);
+          ctx.fillStyle = "#ff3b00"; ctx.beginPath(); ctx.arc(sx, sy, 8, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#ffae00"; ctx.beginPath(); ctx.arc(sx + Math.cos(fb.spin) * 1.5, sy + Math.sin(fb.spin) * 1.5, 5.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#fff5a8"; ctx.beginPath(); ctx.arc(sx, sy, 3, 0, Math.PI * 2); ctx.fill();
+        }});
+      }
+
+      // Cat
+      const cat = state.cat;
+      list.push({ y: cat.y, draw: () => {
+        const sx = Math.floor(cat.x - cx), bob = Math.abs(Math.sin(cat.phase)) * 2.5, sy = Math.floor(cat.y - 21 - bob);
+        drawShadow(sx, cat.y, 7, 2.5);
+        ctx.save(); ctx.translate(sx, sy); if (cat.facing < 0) ctx.scale(-1, 1);
+        ctx.drawImage(Math.floor(cat.phase) % 2 === 0 ? SPR_CAT.walk1 : SPR_CAT.walk2, -12, 0);
+        ctx.restore();
+        if (cat.quipTimer > 0 && cat.quip) drawSpeechBubble(sx, sy + 4, cat.quip);
+      }});
+
+      // Player
+      const p = state.player;
+      list.push({ y: p.y, draw: () => {
+        const sx = Math.floor(p.x - cx);
+        const sy = Math.floor(p.y - 23 - p.z);
+        drawShadow(sx, p.y, Math.max(5, 9 - p.z * 0.1), 3);
+        if (p.invuln > 0 && Math.floor(state.time * 18) % 2 === 0) return;
+        ctx.save(); ctx.translate(sx, sy); if (p.facing < 0) ctx.scale(-1, 1);
+        let spr = SPR_TONKHAO.idle;
+        if (p.attackAnim > 0) spr = SPR_TONKHAO.attack;
+        else if (input.left || input.right || input.up || input.down) spr = Math.floor(p.walkPhase) % 2 === 0 ? SPR_TONKHAO.walk1 : SPR_TONKHAO.walk2;
+        ctx.drawImage(spr, -12, 0);
+        // Enchanted glowing sandals aura if unlocked
+        if (hasItem("magic_sandals")) {
+          ctx.fillStyle = "rgba(105, 245, 255, 0.7)";
+          ctx.fillRect(-7, 21, 5, 2); ctx.fillRect(2, 21, 5, 2);
+        }
+        ctx.restore();
+        ctx.fillStyle = "#166e3a"; ctx.font = "bold 5px Prompt, sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("วัดชล", sx, sy + 14);
+      }});
+
+      list.sort((a, b) => a.y - b.y);
+      list.forEach((it) => it.draw());
+
+      // Projectiles
+      for (const pr of state.projectiles) {
+        const sx = Math.floor(pr.x - cx), sy = Math.floor(pr.y);
+        ctx.fillStyle = "rgba(110,238,255,0.8)"; ctx.beginPath(); ctx.arc(sx, sy, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fff9b5"; ctx.fillRect(sx - 2, sy - 2, 4, 4);
+      }
+
+      // Particles
+      for (const pt of state.particles) {
+        const sx = Math.floor(pt.x - cx), sy = Math.floor(pt.y);
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        if (pt.kind === "lotus") {
+          ctx.fillStyle = "#ff77c4"; ctx.fillRect(sx - 5, sy - 2, 10, 4);
+          ctx.fillStyle = "#ffbee3"; ctx.fillRect(sx - 3, sy - 5, 6, 4);
+          ctx.fillStyle = "#ffe85c"; ctx.fillRect(sx - 2, sy - 2, 4, 2);
+        } else { ctx.fillStyle = pt.color; ctx.fillRect(sx, sy, pt.size, pt.size); }
+        ctx.globalAlpha = 1;
+      }
+
+      // Popups
+      for (const pop of state.popups) {
+        const sx = Math.floor(pop.x - cx), sy = Math.floor(pop.y);
+        ctx.globalAlpha = Math.max(0, Math.min(1, pop.life / 0.5));
+        ctx.font = "bold 9px Prompt, sans-serif"; ctx.textAlign = "center";
+        ctx.fillStyle = "#290503"; ctx.fillText(pop.text, sx + 1, sy + 1);
+        ctx.fillStyle = pop.color; ctx.fillText(pop.text, sx, sy);
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    function drawHUD() {
+      const p = state.player, lv = state.level;
+      ctx.fillStyle = "rgba(24,5,4,0.78)"; ctx.fillRect(6, 6, W - 12, 26);
+      ctx.strokeStyle = lv.id === 3 ? "rgba(89,243,255,0.75)" : "rgba(255,190,0,0.75)";
+      ctx.lineWidth = 1; ctx.strokeRect(6, 6, W - 12, 26);
+
+      for (let i = 0; i < p.maxHp; i++) {
+        const hx = 14 + i * 15, hy = 13;
+        ctx.fillStyle = i < p.hp ? "#ff2a2a" : "#4d2320";
+        ctx.fillRect(hx + 1, hy, 4, 3); ctx.fillRect(hx + 6, hy, 4, 3);
+        ctx.fillRect(hx, hy + 2, 11, 4); ctx.fillRect(hx + 1, hy + 6, 9, 2);
+        ctx.fillRect(hx + 3, hy + 8, 5, 2); ctx.fillRect(hx + 4, hy + 10, 3, 1);
+        if (i < p.hp) { ctx.fillStyle = "#ff9999"; ctx.fillRect(hx + 2, hy + 1, 2, 2); }
+      }
+
+      ctx.fillStyle = "#ffe866"; ctx.font = "bold 10px Prompt, sans-serif"; ctx.textAlign = "left";
+      ctx.fillText(`บุญ: ${state.score}`, 102, 22);
+
+      ctx.textAlign = "center";
+      if (lv.requiredTickets > 0) {
+        ctx.fillStyle = state.ticketsCollected >= lv.requiredTickets ? "#7dffb3" : "#9cf5ff";
+        ctx.fillText(`บัตรคิว: ${state.ticketsCollected}/${lv.requiredTickets}`, W * 0.54, 22);
+      } else {
+        ctx.fillStyle = "#7cf6ff";
+        ctx.fillText(hasItem("magic_sandals") ? "🩴 โดด 2 จังหวะ" : "ด่าน 3", W * 0.54, 22);
+      }
+
+      ctx.fillStyle = "#ffd6f0"; ctx.textAlign = "right";
+      ctx.fillText(`ด่าน ${lv.id} | 🪷 ${state.ghostsPurified}`, W - 14, 22);
+
+      // Boss HP bar (Top of screen for Level 3 Final Boss, Bottom for L1/L2)
+      if (state.boss && state.boss.alive && state.boss.active) {
+        const b = state.boss;
+        const bw = b.barTop ? 280 : 200;
+        const bx = (W - bw) / 2;
+        const by = b.barTop ? 46 : H - 22;
+        ctx.fillStyle = "rgba(18, 4, 28, 0.88)"; ctx.fillRect(bx - 4, by - 12, bw + 8, 24);
+        ctx.strokeStyle = b.barTop ? "#59f3ff" : "#ffc400"; ctx.strokeRect(bx - 4, by - 12, bw + 8, 24);
+        ctx.fillStyle = b.barTop ? "#7cf6ff" : "#ffe57a";
+        ctx.font = "bold 8px Prompt, sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(b.name, W / 2, by - 3);
+        ctx.fillStyle = "#3a0b12"; ctx.fillRect(bx, by + 1, bw, 8);
+        const ratio = Math.max(0, b.hp / b.maxHp);
+        ctx.fillStyle = b.barTop ? "#ff2e63" : "#ff3b14"; ctx.fillRect(bx, by + 1, bw * ratio, 8);
+        ctx.fillStyle = b.barTop ? "#59f3ff" : "#ffaa00"; ctx.fillRect(bx, by + 1, bw * ratio, 3);
+      }
+    }
+
+    function render() {
+      ctx.save();
+      if (state.shake > 0) ctx.translate((Math.random() - 0.5) * state.shake, (Math.random() - 0.5) * state.shake);
+      drawBackground();
+      drawHellGate();
+      if (state.mode === "playing") drawHazards();
+      if (state.player) {
+        drawEntities();
+        if (state.mode === "playing") drawHUD();
+      }
+      ctx.restore();
+    }
+
+    let lastTs = 0;
+    function loop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      update(dt);
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    // Wire Buttons
+    document.getElementById("startBtn").addEventListener("click", () => startLevel(0));
+    document.getElementById("openLevelSelectBtn").addEventListener("click", openLevelSelect);
+    document.getElementById("menuTopBtn").addEventListener("click", openLevelSelect);
+    document.getElementById("closeLevelSelectBtn").addEventListener("click", () => {
+      state.mode = "title"; hideAllOverlays(); refreshTitleUnlockedUI();
+      document.getElementById("titleOverlay").classList.remove("hidden");
+    });
+    document.getElementById("retryBtn").addEventListener("click", () => startLevel(state.levelIndex));
+    document.getElementById("goSelectBtn").addEventListener("click", openLevelSelect);
+    document.getElementById("playAgainBtn").addEventListener("click", () => startLevel(state.levelIndex));
+    document.getElementById("nextLevelBtn").addEventListener("click", () => {
+      if (state.levelIndex + 1 < LEVELS.length) startLevel(state.levelIndex + 1);
+    });
+    document.getElementById("endingReplayBtn").addEventListener("click", () => {
+      state.runScores = { 1: 0, 2: 0, 3: 0 };
+      startLevel(0);
+    });
+    document.getElementById("endingSelectBtn").addEventListener("click", openLevelSelect);
+
+    refreshTitleUnlockedUI();
+    loadLevel(0);
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
